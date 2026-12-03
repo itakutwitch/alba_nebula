@@ -1,0 +1,4 @@
+# Godot cache and imports (rebuilt automatically when the project opens)
+.godot/
+*.import
+export_presets.cfg
