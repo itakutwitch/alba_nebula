@@ -18,6 +18,8 @@ var pads: Array = []
 var stars: Array = []
 var enemies: Array = []
 var _mats := {}
+var had_star := false     # the level star (or the boss star) was already collected
+var had_green := false
 
 
 func _m(key: String, col: Color, emi := Color.BLACK, rough := 0.8, metal := 0.0) -> StandardMaterial3D:
@@ -94,8 +96,10 @@ func _place_on(n: Node3D, pl, dir: Vector3, h: float) -> void:
 	n.basis = Basis(Quaternion(Vector3.UP, dir))
 
 
-func build(lv, data: Dictionary, green: Dictionary, show_green: bool) -> void:
+func build(lv, data: Dictionary, green: Dictionary, show_green: bool, had := false, had_g := false) -> void:
 	level = lv
+	had_star = had
+	had_green = had_g
 	bodies = lv.bodies
 	rng.seed = int(data.get("seed", 11)) if data.get("seed") != null else 11
 	# links between worlds use blue launch stars: keep their spots free first
@@ -266,12 +270,16 @@ func _star_node(kind: String) -> Node3D:
 	elif kind == "purple":
 		col = Color("c45cff")
 		emi = Color("6a1a9a")
+	var mat := _m("star_" + kind, col, emi, 0.35, 0.2)
+	if (kind == "green" and had_green) or (kind != "green" and had_star):
+		mat = _m("ghost", Color(0.7, 0.8, 1.0, 0.45), Color(0.15, 0.2, 0.4), 0.3, 0.1)
+		mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	var pm := PrismMesh.new()
 	pm.size = Vector3(1.0, 1.0, 0.35)
-	var m1 := _mesh(pm, _m("star_" + kind, col, emi, 0.35, 0.2))
+	var m1 := _mesh(pm, mat)
 	var pm2 := PrismMesh.new()
 	pm2.size = Vector3(1.0, 1.0, 0.35)
-	var m2 := _mesh(pm2, _m("star_" + kind, col, emi, 0.35, 0.2))
+	var m2 := _mesh(pm2, mat)
 	m2.rotation.z = PI
 	m2.position = Vector3(0, -0.22, 0)
 	var spin := Node3D.new()

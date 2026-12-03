@@ -87,7 +87,7 @@ func _build_flat(fb) -> void:
 			tc.radial_segments = cm.radial_segments
 			tc.material = top_m
 			cap.mesh = tc
-			if s.move.is_empty() and s.r >= 1.2:
+			if s.move.is_empty() and s.r >= 1.2 and not data.get("hub", false):
 				var cone := MeshInstance3D.new()
 				var co := CylinderMesh.new()
 				co.top_radius = s.r * 0.85

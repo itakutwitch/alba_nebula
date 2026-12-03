@@ -20,6 +20,13 @@ Projet Godot 4.3 placé à côté du jeu navigateur (`../index.html`), qui reste
 - Grand Slime (Jardin 3), Reine Taupe (Givre 3), Chevalier d'Ombre (Forteresse 3), 3 points de vie chacun.
 - Chacun libère une étoile violette. Une mort remet le boss à zéro.
 
+## Étape 4a : écran titre, sauvegardes, Comet et menus (fait)
+- Écran titre avec 3 fichiers (copier, effacer). Sauvegarde automatique dans le dossier utilisateur de Godot.
+- Le Comet : dômes du Jardin, du Givre et de la Forteresse (verrouillés dans l'ordre). Devant un dôme ouvert,
+  le bouton de saut ouvre le choix des 3 étoiles, qui se débloquent dans l'ordre.
+- Une étoile ramène sur le Comet devant le dôme de sa galaxie. Étoiles vertes après le Chevalier.
+- Menu pause (Entrée, Échap ou Start) : reprendre, retour sur le Comet, volumes, menu principal.
+
 ## Commandes
 | Action | Clavier | Manette |
 |---|---|---|
@@ -28,8 +35,7 @@ Projet Godot 4.3 placé à côté du jeu navigateur (`../index.html`), qui reste
 | Tournoyer | E ou Maj | X |
 | S'accroupir / charge au sol | C ou Ctrl | LT |
 | Recentrer la caméra | A (AZERTY) / Q (QWERTY) | LB |
-| Niveau suivant (test) | Tab (Maj+Tab : précédent) | Select |
-| Revenir au départ (test) | R | |
+| Pause | Entrée ou Échap | Start |
 
 ## Organisation
 - `scripts/bodies.gd` : les mondes (plateaux de formes D/B, planètes) et leurs calculs.
@@ -37,6 +43,9 @@ Projet Godot 4.3 placé à côté du jeu navigateur (`../index.html`), qui reste
 - `scripts/alba.gd` : physique d'Alba, sauts, caméra, modèle provisoire.
 - `scripts/things.gd` : décors, pièges, étoiles, étoiles propulseurs, slimes.
 - `scripts/bosses.gd` : les trois boss.
+- `scripts/hub.gd` : le Comet et ses dômes.
+- `scripts/save.gd` : les 3 fichiers de sauvegarde et les volumes.
+- `scripts/ui.gd` : écran titre, choix des étoiles d'un dôme, menu pause.
 - `scripts/main.gd` : chargement des niveaux, commandes, ciel.
 
 Le dossier `.godot/` est le cache de Godot : il est ignoré par git et se recrée tout seul.
