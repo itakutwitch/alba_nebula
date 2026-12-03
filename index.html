@@ -70,7 +70,7 @@ body:has(#dome:not([hidden])) .hint,body:has(#talk:not([hidden])) .hint,body:has
 @media (prefers-reduced-motion:reduce){.talknext{animation:none}}
 .menubtn{background:#c9b8ff;color:#1e1240;box-shadow:0 3px 0 #8a74d0;display:none}@media (pointer:coarse){.menubtn{display:inline-block}}
 .where{display:none!important}body .hint{display:none!important}
-.pausecard{max-width:360px}.ptitle{margin:0 0 4px;font:800 30px/1.1 'Baloo 2',sans-serif}.pinfo{margin:0 0 16px;opacity:.8;font-size:15px}
+.pausecard{max-width:360px}.bindcard{max-width:440px}.brow{display:grid;grid-template-columns:1fr 104px 104px;gap:8px;align-items:center;margin:0 0 8px}.brow span{font-size:15px}.bkey{min-width:86px;padding:6px 10px;border-radius:10px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);color:inherit;font:600 14px/1.2 inherit;cursor:pointer}.bkey:focus-visible{outline:2px solid #9fd8ff}.bkey:disabled{opacity:.45;cursor:default}.ptitle{margin:0 0 4px;font:800 30px/1.1 'Baloo 2',sans-serif}.pinfo{margin:0 0 16px;opacity:.8;font-size:15px}
 .pbtns{display:flex;flex-direction:column;gap:10px}.pbtn,.pbig{font:800 17px/1 'Baloo 2',sans-serif;padding:12px 16px 9px;border-radius:14px;background:rgba(255,255,255,.12);color:var(--ink);box-shadow:none;border:1px solid rgba(255,255,255,.16);min-height:44px}
 .pbig{background:#ffd23f;color:#3a2600;box-shadow:0 3px 0 #b8860b;border:0}.pbtn:hover,.pbtn:focus-visible{background:rgba(255,255,255,.22)}.pbtn.off{opacity:.65}.pblue{background:#5aa9ff;color:#06203f;border:0;box-shadow:0 3px 0 #2f6fc0}.pblue:hover,.pblue:focus-visible{background:#7dbcff}.pred{background:#ff6b7a;color:#3a0610;border:0;box-shadow:0 3px 0 #c23a4a}.pred:hover,.pred:focus-visible{background:#ff8a96}
 .ptip{margin:14px 0 0;font-size:13px;opacity:.65}@media (pointer:coarse){.ptip{display:none}}
@@ -120,7 +120,7 @@ body.cine .hud,body.cine .hint,body.cine .touch,body.cine .toast{opacity:0!impor
 </div>
 <div class="hint" id="hint"><span><kbd>ZQSD</kbd> bouger</span><span><kbd>Espace</kbd> sauter</span><span><kbd>E</kbd> tournoyer</span><span><kbd>C</kbd> s'accroupir</span><span><kbd>Entrée</kbd> menu</span><span>Souris : caméra</span></div>
 <div class="skiphint" id="skiphint"><span class="desk"><kbd>Espace</kbd> ×2 passer</span><span class="mob">Touche 2 fois pour passer</span></div>
-<div class="talkhint" id="talkhint" hidden><kbd class="desk">Espace</kbd><kbd class="mob">Saut</kbd><span id="talkhintt"> parler à Lyra</span></div>
+<div class="talkhint" id="talkhint" hidden><kbd class="desk kjump">Espace</kbd><kbd class="mob">Saut</kbd><span id="talkhintt"> parler à Lyra</span></div>
 <div class="talk" id="talk" hidden role="dialog" aria-live="polite"><div class="talkname" id="talkname">Lyra</div><p id="talktext"></p><span class="talknext" aria-hidden="true">▼</span></div>
 <div class="toast" id="toast">Étoile !</div>
 <div id="bossbar" hidden><span id="bossname">Grand Slime</span><span class="bosshp" id="bosshp"></span></div>
@@ -160,9 +160,13 @@ body.cine .hud,body.cine .hint,body.cine .touch,body.cine .toast{opacity:0!impor
 </div>
 <div class="over" id="pause" hidden role="dialog" aria-label="Pause"><div class="card pausecard">
   <h2 class="ptitle">Pause</h2><p class="pinfo" id="pinfo"></p>
-  <div class="pbtns"><button id="presume" class="pbig">Reprendre</button><button id="style" class="pbtn">Style</button><button id="music" class="pbtn musicbtn">♪ Musique</button>
+  <div class="pbtns"><button id="presume" class="pbig">Reprendre</button><button id="style" class="pbtn">Style</button><button id="music" class="pbtn musicbtn">♪ Musique</button><button id="pkeys" class="pbtn">Touches et manette</button>
   <button id="phub" class="pbtn pblue">Retour sur le Comet</button><button id="ptitlebtn" class="pbtn pred">Menu principal</button></div>
   <p class="ptip"><kbd>Entrée</kbd> ou <kbd>Échap</kbd> pour reprendre</p></div></div>
+<div class="over" id="binds" hidden role="dialog" aria-label="Touches"><div class="card pausecard bindcard">
+  <h2 class="ptitle">Touches</h2><p class="pinfo">Clique sur une touche ou un bouton de manette, puis appuie sur le nouveau.</p>
+  <div id="bindlist"></div>
+  <div class="pbtns"><button id="breset" class="pbtn">Réinitialiser</button><button id="bclose" class="pbig">Retour</button></div></div></div>
 <div class="over" id="win" hidden>
   <div class="card">
     <h1>Toutes les <b>étoiles</b> !</h1>
@@ -216,7 +220,7 @@ const D=(x,z,r,top,o={})=>Object.assign({kind:'disc',x,z,r,top,h:1.2},o);
 const LEVELS={
  hub:{name:'Vaisseau mère',seed:5,hub:true,music:'valse',spawn:new V(0,0,-6),planets:[
    // flat deck: big round deck, a footbridge, and a lookout platform at the prow (drawn by buildShip)
-   {name:'Pont',flat:true,noMesh:true,c:[0,0,0],shapes:[...Array.from({length:11},(_,i)=>B(0,-8.6-i*.8,4.4,.8,.3*(i+1),{h:.3*(i+1)})),B(0,-24,11,14,3.6,{h:1}),D(0,-38,6.5,3.6,{h:1}),D(0,0,16,0),B(0,20,4.4,10.5,0,{h:.6}),D(0,28.5,5,0,{h:1}),B(-18.5,6,9,3.6,0,{h:.6}),B(18.5,6,9,3.6,0,{h:.6}),D(-28.5,6,6.5,0,{h:1}),D(28.5,6,6.5,0,{h:1})]}],links:[]}
+   {name:'Pont',flat:true,noMesh:true,c:[0,0,0],shapes:[...Array.from({length:11},(_,i)=>B(0,-8.6-i*.8,4.4,.8,.3*(i+1),{h:.3*(i+1)})),B(0,-24,11,14,3.6,{h:6.6}),B(0,-24.5,9,13,-2.9,{h:3}),D(0,-38,6.5,3.6,{h:4}),D(0,0,16,0),B(0,20,4.4,10.5,0,{h:.6}),D(0,28.5,5,0,{h:1}),B(-18.5,6,9,3.6,0,{h:.6}),B(18.5,6,9,3.6,0,{h:.6}),D(-28.5,6,6.5,0,{h:1}),D(28.5,6,6.5,0,{h:1})]}],links:[]}
 };
 // spherical planets that the missions place in space
 const PL={
@@ -227,6 +231,9 @@ const PL={
  caillou:{name:'Caillou',r:5,cols:[0x9c8fb8,0x8a7da8,0xb2a6cc,0x7a6e98],deco:'rock',n:8,glow:0xd0c2ff},
  donjon:{name:'Donjon',r:6,cols:[0x7d7590,0x6a6380,0x8f88a2,0x5c5570],deco:'tower',n:4,glow:0xd06aff},
  terrier:{name:'Terrier royal',r:13,emi:0x34486a,cols:[0xe6f4ff,0xcfe9ff,0xf4faff,0xbcdcf5],deco:'crystal',n:6,glow:0x9fd8ff},
+ astreA:{name:'Astre A',r:3.5,range:4.2,emi:0x1a2050,cols:[0x8fa0ff,0x7a88e8,0xa8b6ff,0x6a76d0],deco:'crystal',n:3,glow:0x9fb0ff},
+ astreB:{name:'Astre B',r:3,range:4.2,emi:0x2a1a50,cols:[0xc9a6ff,0xb08ae8,0xdcc0ff,0x9a76d0],deco:'crystal',n:2,glow:0xd0b0ff},
+ astreC:{name:'Astre C',r:3,range:4.2,emi:0x1a3a50,cols:[0x9ff0ff,0x7ad8e8,0xc0f8ff,0x6ac0d0],deco:'crystal',n:2,glow:0xa0f0ff},
  braise:{name:'Braise',r:6,cols:[0xff8a4a,0xe8663a,0xffa868,0xd0502e],deco:'rock',n:9,glow:0xffa070}};
 // galaxies: each one is reached through a dome on the mothership and holds 3 missions (one star each, its own course)
 //  bodies: flat courses {flat,...} and planets {pl,c,en}; links: [from,to,padLocalPos]; star: {on,at} (flat) or {on,h} (planet)
@@ -296,10 +303,25 @@ const GAL={
       deco:[['banner',2.4,-1.8,0],['torch',-2.4,1.6,0],['torch',3.2,11.4,0],['torch',-1.2,11.4,0],['torch',14.1,15.8,2.7],['torch',14.1,44.2,7.8],['torch',-14.1,44.2,12.5],['torch',-14.1,18.6,16.9],['torch',14.1,25,24.4]]},
      {flat:true,name:'Sommet de la tour',theme:'fort',c:[0,34,30],land:[0,0,-7],noTower:true,
       shapes:[B(0,0,20,20,0,{h:3}),B(0,10.6,22.4,1.2,1.8,{h:4.8}),B(0,-10.6,22.4,1.2,1.8,{h:4.8}),B(10.6,0,1.2,20,1.8,{h:4.8}),B(-10.6,0,1.2,20,1.8,{h:4.8})],
-      deco:[['torch',8.6,8.6,0],['torch',-8.6,8.6,0],['torch',8.6,-8.6,0],['torch',-8.6,-8.6,0],['banner',0,9.4,0]]}]}]}};
+      deco:[['torch',8.6,8.6,0],['torch',-8.6,8.6,0],['torch',8.6,-8.6,0],['torch',-8.6,-8.6,0],['banner',0,9.4,0]]}]}]},
+ cosmos:{name:'La Voie des Astres',short:'Astres',music:'cosmos',col:0x8fd0ff,emi:0x2a50a0,need:0,secret:true,missions:[
+   {name:'La Voie des Astres',desc:"Le chemin secret vu dans le télescope : une ascension sans fin vers les étoiles.",seed:61,
+    spawn:{on:0,at:[1.2,0,-1.5]},home:{on:0,at:[-2.2,0,-.8]},star:{on:6,at:[-.5,23.5,5.5]},links:[[0,1,[-10,28,26.2]]],cps:true,
+    bodies:[
+     {flat:true,name:'Le Seuil',theme:'cosmos',c:[0,0,0],
+      shapes:[D(0,0,5,0),D(-4,4,2.6,0),D(4,6,1.1,1.2,{h:.8}),D(7.5,9,1,2.6,{h:.8}),D(5,13,1,4.2,{h:.8}),D(1,15,1.2,5.8,{h:.8}),D(-3,13.5,1,7.4,{h:.8}),D(-6.5,16.5,1.3,8,{h:.5,move:{ax:'y',amp:1.5,per:3.5}}),D(-5,21.5,1.1,10.5,{h:.8}),D(-1,24,1,12.2,{h:.8}),D(3.5,26,1.6,15.4,{h:1.2}),D(3.5,23.2,1.2,19.4,{h:.8}),D(3.5,9.5,2.2,19.4,{h:1.2}),B(-6.5,9.5,15,2.5,19.4,{h:1.2}),D(-20.5,9.5,1.6,24.3,{h:1.2}),B(-20.5,15.5,2.4,2.4,24.3,{h:.6,move:{ax:'x',amp:3,per:3}}),D(-14.5,21.5,1.2,26.5,{h:.8}),D(-10,25.5,2,28,{h:1.2})],bars:[{x:5,y:4.75,z:13,len:1.6,sp:2.2},{x:3.5,y:19.95,z:9.5,len:2,sp:1.7}],spikes:[[-14.5,21.5,2.4,2.4,2.4,0],[-10,25.5,4,1.4,2.2,.4]],deco:[['orb',2.6,-2.6,0],['crystal',-4.6,4.8,0],['orb',3.4,9.6,19.4],['crystal',-21.4,9.6,24.3],['orb',-11.2,24.4,28]]},
+     {flat:true,name:'Le Pont des Astres',theme:'cosmos',c:[0,40,60],land:[0,0,0],cp:true,
+      shapes:[D(0,0,3,0,{h:.8}),B(-1,33,4,8,0,{h:.8}),D(3,40,1.2,1.5,{h:.5,move:{ax:'y',amp:1.5,per:3.2}}),D(6,44,1,4.2,{h:.8}),D(3,48,0.9,6.4,{h:.8}),D(-1,50,0.9,8.4,{h:.8}),D(-4,53.5,1.4,10.4,{h:.8})],deco:[['orb',-2.2,-1.6,0],['crystal',-2.6,35.6,0],['orb',-4.6,54.4,10.4]]},
+     {flat:true,name:'Le Ciel renversé',theme:'ceil',c:[0,46,60],rot:[0,0,Math.PI],
+      shapes:[D(0,5,2,0,{h:.8}),D(2.5,9,1,0,{h:.8}),D(-0.5,12.5,1,0,{h:.6,move:{ax:'x',amp:1.6,per:3}}),D(-3,16.5,1,0,{h:.8}),B(0,21,1.2,5,0,{h:.8}),D(3,26,1.2,0,{h:.8}),D(1,30,1.6,0,{h:.8})],bars:[{x:0,y:.55,z:21,len:1.4,sp:2.4}],spikes:[[2.5,9,1.4,1.4,2.6,.2]],deco:[['crystal',.8,3.8,0]]},
+     {pl:'astreA',c:[-4,52,122.5]},
+     {pl:'astreB',c:[-4,56,133]},
+     {pl:'astreC',c:[2,61,141]},
+     {flat:true,name:'Le Sommet des Étoiles',theme:'cosmos',c:[2,58.5,149],land:[0,0,0],cp:true,
+      shapes:[D(0,0,2.5,0,{h:1.2}),D(3,4,0.9,1.8,{h:.8}),D(0.5,7.5,0.8,3.6,{h:.8}),D(-3,6,0.8,5.4,{h:.8}),D(-5,2.5,1,7.2,{h:.5,move:{ax:'y',amp:1.2,per:3}}),D(-2,-1,0.9,9.6,{h:.8}),D(2,-2.5,0.9,11.4,{h:.8}),D(5,1,1.2,14.4,{h:1.2}),B(4,5.5,2,2,14.4,{h:.6,move:{ax:'x',amp:2.5,per:3.2}}),D(0,9,0.9,16.2,{h:.8}),D(-3.5,9.5,1.6,19.6,{h:1.2}),D(-.5,5.5,2,22,{h:1.2})],bars:[{x:-3.5,y:20.15,z:9.5,len:1.6,sp:2}],deco:[['orb',-1.6,-1.4,0],['orb',.9,6.3,22],['crystal',-1.9,4.5,22]]}]}]}};
 const GALAXIES=Object.keys(GAL);
 function missionLevel(id){const [g,i]=id.split(':'),G=GAL[g],M=G.missions[+i];
-  return {name:M.name,galaxy:g,mission:+i,seed:M.seed,music:G.music,home:M.home,spawn:M.spawn,links:M.links,star:M.star,boss:M.boss,
+  return {cps:M.cps,name:M.name,galaxy:g,mission:+i,seed:M.seed,music:G.music,home:M.home,spawn:M.spawn,links:M.links,star:M.star,boss:M.boss,
     planets:M.bodies.map(b=>b.flat?b:Object.assign({},PL[b.pl],{key:b.pl,c:b.c,range:b.range||PL[b.pl].range,en:b.en||0}))};}
 // three save files
 const SLOTS_KEY='alba-nebula-slots-v2';let slots=[null,null,null],slot=0,save={got:{},time:0};
@@ -338,6 +360,8 @@ const decoMake={
     const b=new THREE.Mesh(new THREE.ConeGeometry(.55*s,1*s,6),mat(0x4fb055));b.position.y=.9+1.2*s;g.add(t,a,b);return [g,.45,3];},
   cactus(){const g=new THREE.Group(),m=mat(0x3f9a5a),h=1.2+rnd()*.8,c=new THREE.Mesh(new THREE.CylinderGeometry(.22,.26,h,6),m);c.position.y=h/2;g.add(c);
     [-1,1].forEach(sd=>{if(rnd()<.7){const a=new THREE.Mesh(new THREE.CylinderGeometry(.13,.13,.5,5),m);a.position.set(sd*.38,h*.55+.2,0);const j=new THREE.Mesh(new THREE.CylinderGeometry(.13,.13,.3,5),m);j.rotation.z=Math.PI/2;j.position.set(sd*.24,h*.55,0);g.add(a,j);}});return [g,.45,h];},
+  orb(){const g=new THREE.Group(),c=rnd()<.5?0x9fd8ff:0xd8b8ff,post=new THREE.Mesh(new THREE.CylinderGeometry(.05,.09,1.1,6),mat(0x3a3f7a));post.position.y=.55;
+    const o=new THREE.Mesh(new THREE.SphereGeometry(.32,14,10),mat(c,c));o.position.y=1.35;const r=new THREE.Mesh(new THREE.TorusGeometry(.55,.04,6,28),mat(0xffffff,c));r.position.y=1.35;r.rotation.set(1.2,0,.4);g.add(post,o,r);return [g,.4,1.8];},
   crystal(){const g=new THREE.Group(),n=2+Math.floor(rnd()*3);for(let i=0;i<n;i++){const c=new THREE.Mesh(new THREE.OctahedronGeometry(.35+rnd()*.25),mat(rnd()<.5?0x7fd8ff:0xc9a6ff,0x204060));c.scale.y=2.2;c.position.set((rnd()-.5)*.6,.5,(rnd()-.5)*.6);c.rotation.set((rnd()-.5)*.5,rnd()*3,(rnd()-.5)*.5);g.add(c);}return [g,.55,1.6];},
   torch(){const g=new THREE.Group(),p=new THREE.Mesh(new THREE.CylinderGeometry(.07,.1,1.3,6),mat(0x3a3048));p.position.y=.65;
     const bowl=new THREE.Mesh(new THREE.CylinderGeometry(.2,.1,.2,8),mat(0x5a4a3a));bowl.position.y=1.35;
@@ -361,7 +385,7 @@ const decoMake={
 function clearWorld(){world.traverse(o=>{if(o.geometry&&o.geometry!==starGeo)o.geometry.dispose();if(o.material)[].concat(o.material).forEach(m=>{if(m===starMat||m===ghostMat||m===starPurple)return;if(m.map)m.map.dispose();m.dispose();});});
   while(world.children.length)world.remove(world.children[0]);}
 // ---- flat bodies: platforms with their own orientation (a ceiling is just a flat body turned upside down)
-const THEMES={fort:[0x8d859e,0x4a4358],jardin:[0x7ed957,0x9a6a3e],givre:[0xe6f4ff,0x8fb8e0],braise:[0x8a7480,0x3a2a30],ceil:[0xc9a6ff,0x6a4aa0],mover:[0xffd86a,0xb0862a],ice:[0xbfeaff,0x6fa8d8]};
+const THEMES={cosmos:[0x7f8cff,0x23285e],fort:[0x8d859e,0x4a4358],jardin:[0x7ed957,0x9a6a3e],givre:[0xe6f4ff,0x8fb8e0],braise:[0x8a7480,0x3a2a30],ceil:[0xc9a6ff,0x6a4aa0],mover:[0xffd86a,0xb0862a],ice:[0xbfeaff,0x6fa8d8]};
 const toL=(pl,v)=>v.clone().sub(pl.c).applyQuaternion(pl.qi);
 const toW=(pl,l)=>l.clone().applyQuaternion(pl.q).add(pl.c);
 const sTop=s=>s.top+s.off.y;
@@ -455,7 +479,7 @@ function flatPhys(pl,prevP,dt,want,ctl){
   for(const s of pl.shapes){const t=sTop(s);if(!inFoot(s,lp.x,lp.z,.22))continue;
     if(lp.y<=t+snap+1e-4&&(pp.y>=t-.06-(s.move?Math.abs(s.dOff.y)+.05:0)||(st.grounded&&t-lp.y<=.36))&&t>gTop){gTop=t;gS=s;}}
   let hgt=lp.y;
-  if(gS&&(st.vr<=0||lp.y<gTop)){const rise=gTop-lp.y;if(st.grounded&&rise>.02&&rise<.45)st.stepOff=Math.min(.6,(st.stepOff||0)+rise);lp.y=gTop;hgt=0;st.pos.copy(toW(pl,lp));land();st.gS=gS;
+  if(gS&&(st.vr<=0||lp.y<gTop)){const rise=gTop-lp.y;if(st.grounded&&rise>.02&&rise<.45)st.stepOff=Math.min(.6,(st.stepOff||0)+rise);else if(st.grounded&&rise<-.02&&rise>-.45)st.stepOff=Math.max(-.6,(st.stepOff||0)+rise);lp.y=gTop;hgt=0;st.pos.copy(toW(pl,lp));land();st.gS=gS;
     if(!gS.move)st.lastSafe={pi:P.indexOf(pl),pos:st.pos.clone(),up:pl.up.clone()};}
   else{st.pos.copy(toW(pl,lp));st.grounded=false;st.gS=null;const gt=groundUnder(pl,lp);hgt=gt>-1e8?lp.y-gt:99;}
   // domes on the mothership: solid glass half-spheres you can't enter
@@ -858,7 +882,8 @@ function buildShip(pl){
   {const g=new THREE.Group(),leg=new THREE.Mesh(new THREE.CylinderGeometry(.12,.25,1.3,8),metal(0x5a6480));leg.position.y=.65;
    const tube=new THREE.Mesh(new THREE.CylinderGeometry(.22,.32,2.2,12),metal(0xc9a6ff));tube.position.set(0,1.55,.3);tube.rotation.x=-.9;
    const lens=new THREE.Mesh(new THREE.CircleGeometry(.22,12),mat(0x9ff3ff,0x3fe0ff));lens.position.set(0,2.24,.79);lens.rotation.x=-.9-Math.PI/2;
-   g.add(leg,tube,lens);g.position.set(0,0,30);world.add(g);obs(0,30,.55,2.4);}
+   g.add(leg,tube,lens);g.position.set(0,0,30);world.add(g);obs(0,30,.55,2.4);
+   if(scopeOpen()){lens.material=mat(0xffffff,0x9fd8ff);const halo=new THREE.Mesh(new THREE.RingGeometry(1,1.25,40),new THREE.MeshBasicMaterial({color:0x9fd8ff,transparent:true,opacity:.55,side:THREE.DoubleSide,depthWrite:false}));halo.rotation.x=-Math.PI/2;halo.position.set(0,.06,30);world.add(halo);}}
   // mast with a glowing star on top
   {const X=6,Z=-11.5,m=new THREE.Mesh(new THREE.CylinderGeometry(.28,.42,9,8),metal(0x8a94b0));m.position.set(X,4.5,Z);world.add(m);
    const top=new THREE.Mesh(new THREE.OctahedronGeometry(.75),mat(0xffe27a,0xffb000));top.position.set(X,9.5,Z);world.add(top);spinners.push([top,1.2]);
@@ -1140,6 +1165,67 @@ function buildHero(ix){
   $('style').textContent='Style : '+S.name;
 }
 $('style').addEventListener('click',()=>{styleIx=(styleIx+1)%STYLES.length;try{localStorage.setItem('po-style',styleIx);}catch(e){}buildHero(styleIx);});
+// ---- controls: remappable keys and gamepad support -------------------------------------------------
+// Every action has a canonical key that the game logic listens to. A rebound key is translated to that
+// canonical key before anything else sees it; the gamepad sends the same canonical keys.
+const ACTIONS=[['up','Avancer','KeyW'],['down','Reculer','KeyS'],['left','Aller à gauche','KeyA'],['right','Aller à droite','KeyD'],
+  ['jump','Sauter · parler','Space'],['spin','Tournoyer','KeyE'],['crouch','S’accroupir','KeyC'],['pause','Menu pause','Enter']];
+const PADDEF={jump:0,spin:2,crouch:6,pause:9},PADACT=['jump','spin','crouch','pause'];
+const PADN=['A','B','X','Y','LB','RB','LT','RT','Select','Start','L3','R3','↑','↓','←','→','Home'];
+let binds={k:{},p:{}};try{const v=JSON.parse(localStorage.getItem('alba-binds'));if(v&&v.k&&v.p)binds=v;}catch(e){}
+const keyOf=a=>binds.k[a]||ACTIONS.find(x=>x[0]===a)[2];
+const padOf=a=>binds.p[a]!=null?binds.p[a]:PADDEF[a];
+let RT={},BL=new Set(),rebinding=null;
+function remap(){RT={};BL=new Set();ACTIONS.forEach(([a,,def])=>{const k=keyOf(a);if(k!==def)RT[k]=def;});
+  ACTIONS.forEach(([a,,def])=>{if(keyOf(a)!==def&&!(def in RT))BL.add(def);});
+  try{localStorage.setItem('alba-binds',JSON.stringify(binds));}catch(e){}
+  document.querySelectorAll('.kjump').forEach(el=>el.textContent=keyName(keyOf('jump')));}
+function keyName(c){const M={Space:'Espace',Enter:'Entrée',NumpadEnter:'Entrée',Escape:'Échap',ShiftLeft:'Maj',ShiftRight:'Maj droite',ControlLeft:'Ctrl',ControlRight:'Ctrl droit',
+  AltLeft:'Alt',AltRight:'Alt Gr',Tab:'Tab',Backspace:'Retour',ArrowUp:'↑',ArrowDown:'↓',ArrowLeft:'←',ArrowRight:'→'};
+  return M[c]||(c.startsWith('Key')?c.slice(3):c.startsWith('Digit')?c.slice(5):c.startsWith('Numpad')?'Pavé '+c.slice(6):c);}
+function synth(type,code){const ev=new KeyboardEvent(type,{code,key:code,bubbles:true,cancelable:true});ev.__alba=true;(document.activeElement||document.body).dispatchEvent(ev);}
+['keydown','keyup'].forEach(type=>addEventListener(type,e=>{if(e.__alba)return;
+  if(rebinding){if(type==='keydown'){e.preventDefault();e.stopImmediatePropagation();if(rebinding.pad)return;if(e.code!=='Escape')setKey(rebinding.a,e.code);rebinding=null;renderBinds();}return;}
+  if(!$('binds').hidden){e.stopImmediatePropagation();if(type==='keydown'&&e.code==='Escape'){e.preventDefault();closeBinds();}return;}
+  const c=RT[e.code];
+  if(c){e.preventDefault();e.stopImmediatePropagation();if(type==='keydown'&&e.repeat&&c!=='Space'){keys[c]=true;return;}synth(type,c);}
+  else if(BL.has(e.code)){e.preventDefault();e.stopImmediatePropagation();}},true));
+function setKey(a,code){const other=ACTIONS.find(([b])=>b!==a&&keyOf(b)===code);if(other)binds.k[other[0]]=keyOf(a);binds.k[a]=code;
+  ACTIONS.forEach(([b,,def])=>{if(binds.k[b]===def)delete binds.k[b];});for(const k in keys)keys[k]=false;remap();}
+function setPad(a,i){const other=PADACT.find(b=>b!==a&&padOf(b)===i);if(other)binds.p[other]=padOf(a);binds.p[a]=i;remap();}
+function renderBinds(){const box=$('bindlist');box.innerHTML='';
+  ACTIONS.forEach(([a,label])=>{const row=document.createElement('div');row.className='brow';const l=document.createElement('span');l.textContent=label;row.appendChild(l);
+    const kb=document.createElement('button');kb.className='bkey';kb.textContent=rebinding&&rebinding.a===a&&!rebinding.pad?'Appuie…':keyName(keyOf(a));kb.addEventListener('click',()=>{rebinding={a};renderBinds();});row.appendChild(kb);
+    const pb=document.createElement('button');pb.className='bkey bpad';
+    if(PADACT.includes(a)){pb.textContent=rebinding&&rebinding.a===a&&rebinding.pad?'Appuie…':'🎮 '+PADN[padOf(a)];pb.addEventListener('click',()=>{rebinding={a,pad:true,t:performance.now()};renderBinds();});}
+    else{pb.textContent='🎮 stick';pb.disabled=true;}row.appendChild(pb);box.appendChild(row);});}
+function openBinds(){$('binds').hidden=false;$('pause').style.visibility='hidden';rebinding=null;renderBinds();setTimeout(()=>{const b=$('bindlist').querySelector('button');b&&b.focus();},30);}
+function closeBinds(){rebinding=null;$('binds').hidden=true;$('pause').style.visibility='';setTimeout(()=>{const b=$('pkeys');b&&!$('pause').hidden&&b.focus();},30);}
+// gamepad: left stick moves, right stick turns the camera, buttons send the canonical keys; in menus the
+// d-pad / stick moves the focus, the jump button presses the focused button and B goes back
+let padPrev=[],padNav=0;
+function menuOverlay(){return [...document.querySelectorAll('.over')].reverse().find(o=>!o.hidden&&o.getClientRects().length>0);}
+function padLoop(){requestAnimationFrame(padLoop);
+  const gps=navigator.getGamepads?[...navigator.getGamepads()]:[],gp=gps.find(g=>g&&g.connected);if(!gp){padPrev=[];return;}
+  const pr=i=>!!(gp.buttons[i]&&(gp.buttons[i].pressed||gp.buttons[i].value>.5)),now=gp.buttons.map((_,i)=>pr(i)),down=i=>now[i]&&!padPrev[i],up=i=>!now[i]&&padPrev[i];
+  if(rebinding&&rebinding.pad){const i=now.findIndex((v,k)=>v&&!padPrev[k]);if(i>=0&&performance.now()-rebinding.t>200){setPad(rebinding.a,i);rebinding=null;renderBinds();}padPrev=now;return;}
+  const ov=menuOverlay(),ax=gp.axes||[],dz=v=>Math.abs(v)>.22?v:0,lx=dz(ax[0]||0),ly=dz(ax[1]||0),rx=dz(ax[2]||0),ry=dz(ax[3]||0);
+  if(ov&&!st.talk){// menu navigation
+    if(stick.id==null){stick.x=0;stick.y=0;}
+    const dir=(now[12]||ly<-.5)?-1:(now[13]||ly>.5)?1:(now[14]||lx<-.5)?-1:(now[15]||lx>.5)?1:0;padNav-=1/60;
+    if(dir&&padNav<=0){padNav=.22;const bs=[...ov.querySelectorAll('button:not([disabled])')].filter(b=>b.getClientRects().length>0);if(bs.length){const k=bs.indexOf(document.activeElement);bs[k<0?0:(k+dir+bs.length)%bs.length].focus();}}
+    if(!dir)padNav=0;
+    if(down(padOf('jump'))){const a=document.activeElement;if(a&&a.tagName==='BUTTON'&&ov.contains(a))a.click();else{const b=ov.querySelector('button:not([disabled])');b&&b.focus();}}
+    if(down(1)&&padOf('jump')!==1){if(!$('binds').hidden)closeBinds();else synth('keydown','Escape');}
+    if(down(padOf('pause'))&&ov.id==='pause')closePause();
+    padPrev=now;return;}
+  if(stick.id==null){stick.x=Math.max(-1,Math.min(1,lx));stick.y=Math.max(-1,Math.min(1,-ly));}
+  if(st.started&&!st.shot&&(rx||ry)){st.camF.applyAxisAngle(st.up,-rx*.045);st.pitch=Math.min(1.15,Math.max(.08,st.pitch+ry*.02));}
+  [['jump','Space'],['spin','KeyE'],['crouch','KeyC'],['pause','Enter']].forEach(([a,c])=>{const i=padOf(a);if(down(i))synth('keydown',c);if(up(i))synth('keyup',c);});
+  [[12,'ArrowUp'],[13,'ArrowDown'],[14,'ArrowLeft'],[15,'ArrowRight']].forEach(([i,c])=>{if(PADACT.some(a=>padOf(a)===i))return;if(down(i))synth('keydown',c);if(up(i))synth('keyup',c);});
+  padPrev=now;}
+addEventListener('gamepadconnected',()=>toast('Manette connectée'));
+requestAnimationFrame(padLoop);
 addEventListener('keydown',e=>{if(e.code==='KeyV'&&!e.repeat)$('style').click();});
 buildHero(styleIx);
 // ---- Lyra, the keeper of the mothership: same model as Alba, with a night-sky skin (deep indigo dress and hood sprinkled with stars)
@@ -1196,7 +1282,11 @@ function enterLevel(id){
   npc.g.position.set(0,0,2.5);npc.g.rotation.y=Math.PI;if(st.talk)closeTalk();
   setTimeout(()=>$('fade').classList.remove('on'),60);
 }
-function warp(to,pad){st.warp={t:0,to,pad,done:false};st.vt.set(0,0,0);st.vr=0;st.grounded=false;$('fade').classList.add('on');beep(220,1800,1,'sine',.12);hud();}
+const scopeOpen=()=>gotIn('fort').includes(2);
+function useScope(){const back=()=>{st.facing.set(0,0,1);};
+  if(!scopeOpen()){openTalk('Ce vieux télescope ne montre que des étoiles très lointaines… Reviens plus tard, qui sait ?');back();return;}
+  openTalk(['Quoi ?! Une constellation que je n’avais jamais vue… Elle dessine un chemin qui monte jusqu’aux étoiles.','C’est très haut, et le chemin a l’air dangereux. Accroche-toi bien, Alba !']);back();st.talk.then=()=>warp('cosmos:0',null);}
+function warp(to,pad){st.cpBody=null;st.warp={t:0,to,pad,done:false};st.vt.set(0,0,0);st.vr=0;st.grounded=false;$('fade').classList.add('on');beep(220,1800,1,'sine',.12);hud();}
 
 // input
 const keys={};
@@ -1277,7 +1367,7 @@ function update(dt){
     if(k.t>1.4&&!k.card){k.card=true;const before=save.lives??4;save.lives=before-1;persist();
       $('lifeN').textContent='× '+before;$('lifeN').classList.remove('drop');$('lifemsg').textContent='';$('lifecard').classList.add('on');
       setTimeout(()=>{$('lifeN').textContent='× '+Math.max(0,save.lives);$('lifeN').classList.add('drop');if(save.lives<=0)$('lifemsg').textContent='Partie terminée… retour au vaisseau';beep(392,262,.4,'sine',.08);},850);}
-    if(k.t>(save.lives<=0?4.4:3.3)&&!k.done){k.done=true;const over=save.lives<=0;if(over)save.lives=4;persist();$('lifecard').classList.remove('on');const cp=!over&&boss&&st.planet===boss.pl?boss.pl:null;enterLevel(over?'hub':levelId);
+    if(k.t>(save.lives<=0?4.4:3.3)&&!k.done){k.done=true;const over=save.lives<=0;if(over)save.lives=4;persist();$('lifecard').classList.remove('on');const cp=!over&&boss&&st.planet===boss.pl?boss.pl:!over&&LV.cps&&st.cpBody!=null?st.cpBody:null;enterLevel(over?'hub':levelId);
       if(cp!==null){const A=P[cp];st.planet=cp;if(A.flat){st.pos.copy(toW(A,new V(...(A.land||[0,0,0]))));st.up.copy(A.up);}else{const d=P[0].c.clone().sub(A.c).normalize();st.pos.copy(A.c).addScaledVector(d,A.r*.992);st.up.copy(d);}st.sUp.copy(st.up);st.grounded=true;st.lastSafe={pi:cp,pos:st.pos.clone(),up:st.up.clone()};camera.position.copy(st.pos).addScaledVector(st.up,5).add(new V(0,0,-9));}
       setTimeout(()=>$('black').classList.remove('on'),150);}}
   else if(st.cele){const c=st.cele,s=c.s;c.t+=dt;
@@ -1302,7 +1392,7 @@ function update(dt){
     arms[0].rotation.set(0,0,-.3-2.2*(1-u*u));arms[1].rotation.set(0,0,.3+2.2*(1-u*u));feet[0].rotation.x=.3*(1-u);feet[1].rotation.x=-.2*(1-u);
     if(u<.95&&Math.random()<dt*30)emit(st.pos.clone().addScaledVector(Y,.6+Math.random()*.6),new V((Math.random()-.5)*2,1.2,(Math.random()-.5)*2),.6,Math.random()<.5?0xfff2a8:0xbff6ff,.6,-1);
     if(u>=1){st.arrive=null;st.grounded=true;st.vr=-8;land();st.vr=0;body.rotation.set(0,0,0);if(faceRig)faceRig.joy=1.2;beep(500,200,.2,'square',.05);hud();
-      if(a.first){st.facing.set(0,0,1);setTimeout(()=>{if(LV.hub&&!st.talk){openTalk(a.first==='fort'?'Tu as vaincu la Reine Taupe ! Le dernier dôme s’est ouvert, tout en haut du Comet. Il mène à une forteresse… Fais très attention à toi.':'Grâce à ton courage, une nouvelle nébuleuse est accessible. Fais attention à toi.');const dm=P[0].domes.find(d=>d.reveal);if(dm)st.shot={t:0,dm,pos:dm.c.clone().add(dm.g==='fort'?new V(7.5,3.4,10.5):new V(-8.5,4.6,-4.5)),tgt:dm.c.clone().setY(dm.c.y+1.4),look:st.pos.clone().addScaledVector(Y,1.2),k:0};}},500);}}}
+      if(a.first){st.facing.set(0,0,1);setTimeout(()=>{if(LV.hub&&!st.talk){openTalk(a.first==='scope'?'Tu as vaincu le Chevalier d’Ombre ! Le Comet a assez de carburant pour repartir… Oh ! Regarde, le télescope à la proue s’est mis à briller. Va voir ce qu’il montre !':a.first==='fort'?'Tu as vaincu la Reine Taupe ! Le dernier dôme s’est ouvert, tout en haut du Comet. Il mène à une forteresse… Fais très attention à toi.':'Grâce à ton courage, une nouvelle nébuleuse est accessible. Fais attention à toi.');const dm=P[0].domes.find(d=>d.reveal);if(a.first==='scope')st.shot={t:0,scope:true,pos:new V(5.5,3.2,25),tgt:new V(0,1.6,30),look:st.pos.clone().addScaledVector(Y,1.2),k:0};else if(dm)st.shot={t:0,dm,pos:dm.c.clone().add(dm.g==='fort'?new V(7.5,3.4,10.5):new V(-8.5,4.6,-4.5)),tgt:dm.c.clone().setY(dm.c.y+1.4),look:st.pos.clone().addScaledVector(Y,1.2),k:0};}},500);}}}
   else if(st.warp){const w=st.warp;w.t+=dt;if(!w.done){st.pos.addScaledVector(st.up,dt*(3+w.t*16));body.rotation.y+=dt*18;if(w.t>.8){w.done=true;enterLevel(w.to);toast(LV.hub?'Vaisseau mère':LV.name);}}}
   else if(st.flight){
     const f=st.flight;f.t=Math.min(1,f.t+dt/f.dur);const u=f.t,e=u<.5?2*u*u:1-2*(1-u)*(1-u),a=1-e;
@@ -1330,6 +1420,7 @@ function update(dt){
     st.skidT=(st.skidT||0)-dt;
     if(st.grounded&&want.lengthSq()>.5&&st.vt.length()>SPEED*.15&&st.vt.dot(want)<-.2*st.vt.length()*want.length()){st.skidT=.32;st.skidDir=want.clone().normalize();if(Math.random()<dt*25)emit(st.pos.clone().addScaledVector(st.up,.1),st.vt.clone().multiplyScalar(-.15).addScaledVector(st.up,.6),.35,0xf4f0ea,.6,1.6);}
     if(ctl&&st.jumpBuf>0&&st.grounded&&st.nearDome){st.jumpBuf=0;openDome(st.nearDome);}
+    if(ctl&&st.jumpBuf>0&&st.grounded&&st.nearScope&&!st.canTalk){st.jumpBuf=0;useScope();}
     if(ctl&&st.jumpBuf>0&&st.grounded&&st.canTalk){st.jumpBuf=0;openTalk('Bienvenue sur mon vaisseau !');}
     if(ctl&&st.jumpBuf>0&&st.grounded){const spd=st.vt.length(),fw=tangent(st.facing.clone(),st.up);
       if(st.crouch&&spd>SPEED*.25){// long jump: low and far
@@ -1361,7 +1452,7 @@ function update(dt){
       changeUp(st.pos.clone().sub(pl.c).normalize());
       if(d<=gr||(st.vr<=0&&d<=gr+.15)){st.pos.copy(pl.c).addScaledVector(st.up,gr);land();}else st.grounded=false;}
     // launch star: spin while inside it
-    if(st.spinT>0&&st.cool<=0&&ctl){for(const pad of pl.pads){const dv=st.pos.clone().sub(pad.pos),hh=dv.dot(st.up);dv.addScaledVector(st.up,-hh);if(dv.length()<1.5&&hh<3){if(pad.level){if(totalGot()<(pad.need||0)){toast('Il te faut '+pad.need+' ★');st.cool=1.5;}else warp(pad.level,pad);}else launch(pad);break;}}}
+    if(st.spinT>0&&st.cool<=0&&ctl){for(const pad of pl.pads){const dv=st.pos.clone().sub(pad.pos),hh=dv.dot(st.up);dv.addScaledVector(st.up,-hh);if(dv.length()<1.5&&hh>-.6&&hh<3){if(pad.level){if(totalGot()<(pad.need||0)){toast('Il te faut '+pad.need+' ★');st.cool=1.5;}else warp(pad.level,pad);}else launch(pad);break;}}}
     st.walk+=dt*mag*1.8;const sw=Math.min(1,mag/SPEED)*(st.grounded?1:0);
     feet[0].rotation.x=Math.sin(st.walk)*.7*sw;feet[1].rotation.x=-Math.sin(st.walk)*.7*sw;
     arms[0].rotation.x=-Math.sin(st.walk)*.8*sw;arms[1].rotation.x=Math.sin(st.walk)*.8*sw;
@@ -1432,7 +1523,7 @@ function update(dt){
     if(ctl&&s.holder.position.distanceTo(center)<(st.spinT>0?1.9:1.35)){s.got=true;s.cele=true;s.m.position.y=0;if(faceRig)faceRig.joy=3.5;
       const g=LV.galaxy,mi=LV.mission,had=gotIn(g).includes(mi);
       if(!had){if(!save.got[g])save.got[g]=[];save.got[g].push(mi);persist();}
-      hud();st.cele={t:0,s,first:!had?(levelId==='jardin:2'?'givre':levelId==='givre:2'?'fort':null):null,win:!had&&totalGot()===totalAll(),from:s.holder.position.clone(),sc:s.m.scale.x};st.vt.set(0,0,0);st.spinT=0;
+      hud();st.cele={t:0,s,first:!had?(levelId==='jardin:2'?'givre':levelId==='givre:2'?'fort':levelId==='fort:2'?'scope':null):null,win:!had&&totalGot()===totalAll(),from:s.holder.position.clone(),sc:s.m.scale.x};st.vt.set(0,0,0);st.spinT=0;
       music.duck(true);jingle();toast(had?'Déjà obtenue':'Étoile obtenue !');toastT=2.4;}
   });
   // Pikous
@@ -1501,8 +1592,11 @@ function update(dt){
   st.nearDome=null;
   if(LV&&LV.hub&&P[0].domes&&!st.canTalk&&ctl&&st.grounded)for(const dm of P[0].domes){if(!dm.open||Math.abs(st.pos.y-dm.c.y)>1.2)continue;const dx=dm.c.x-st.pos.x,dz=dm.c.z-st.pos.z,dn=Math.hypot(dx,dz),fw=tangent(st.facing.clone(),st.up);
     if(dn<dm.r+1.6&&(fw.x*dx+fw.z*dz)/dn>.35)st.nearDome=dm;}
-  $('talkhintt').textContent=st.nearDome?' choisir une étoile':' parler à Lyra';
-  $('talkhint').hidden=!(st.canTalk||st.nearDome);
+  if(LV&&LV.cps&&st.grounded&&!st.die&&P[st.planet].cp&&st.cpBody!==st.planet){st.cpBody=st.planet;beep(880,1320,.25,'sine',.07);for(let i=0;i<14;i++){const a=i/14*Math.PI*2;emit(st.pos.clone().addScaledVector(st.up,.6),new V(Math.cos(a),.5,Math.sin(a)).multiplyScalar(2.4),.6,0x9fd8ff,.8,1);}}
+  st.nearScope=false;if(LV&&LV.hub&&!st.canTalk&&!st.nearDome&&ctl&&st.grounded&&Math.abs(st.pos.y)<1){const dx=-st.pos.x,dz=30-st.pos.z,dn=Math.hypot(dx,dz),fw=tangent(st.facing.clone(),st.up);if(dn<2.6&&dn>.1&&(fw.x*dx+fw.z*dz)/dn>.3)st.nearScope=true;}
+  if(LV&&LV.hub&&scopeOpen()&&Math.random()<dt*4)emit(new V((Math.random()-.5)*.6,2.3+Math.random()*.3,30.8),new V(0,.8,0),.8,0x9fd8ff,.7,.5);
+  $('talkhintt').textContent=st.nearDome?' choisir une étoile':st.nearScope?' regarder dans le télescope':' parler à Lyra';
+  $('talkhint').hidden=!(st.canTalk||st.nearDome||st.nearScope);
   if(st.talk){const tk=st.talk;tk.i=Math.min(tk.text.length,tk.i+dt*38);$('talktext').textContent=tk.text.slice(0,Math.floor(tk.i));
     if(st.jumpBuf>0&&tk.age>.15){st.jumpBuf=0;if(tk.i<tk.text.length)tk.i=tk.text.length;else if(tk.p<tk.pages.length-1){tk.p++;tk.text=tk.pages[tk.p];tk.i=0;tk.age=0;beep(660,880,.1,'sine',.05);tk.onPage&&tk.onPage(tk.p);}else closeTalk();}tk.age+=dt;}
   // hero pose
@@ -1529,7 +1623,7 @@ function update(dt){
     const k=st.talk?Math.min(1,Math.max(0,(sh.t-1.3)/1.8)):1;if(k>0&&sh.k===0)beep(660,1320,.8,'sine',.08);sh.k=k;
     if(dm.veil){dm.veil.material.opacity=1-k;dm.veil.visible=k<1;dm.veil.children.forEach(c=>c.visible=k<.15);}if(dm.gl)dm.gl.material.opacity=.3*k;dm.posts.forEach(p=>p.visible=k>.5);
     if(k>0&&k<1&&Math.random()<dt*40){const a=Math.random()*6.283,y=Math.random()*3;emit(dm.c.clone().add(new V(Math.cos(a)*3.4,y,Math.sin(a)*3.4)),new V(Math.cos(a),1.2,Math.sin(a)),.9,Math.random()<.5?0xbfeaff:0xffffff,.7,-.5);}
-    if(k>=1){dm.open=true;dm.reveal=false;if(!st.talk)st.shot=null;}}}
+    if(k>=1){dm.open=true;dm.reveal=false;if(!st.talk)st.shot=null;}}else if(sh.scope&&sh.t>1&&!st.talk)st.shot=null;}
   else if(!(st.die&&st.die.cause==='void'))camera.position.lerp(target,1-Math.exp(-dt*(st.flight?3:7)));if(!st.shot){camera.up.copy(st.sUp);camera.lookAt(st.pos.clone().addScaledVector(st.sUp,1.2-(st.stepOff||0)));}
   {st.peek=Math.max(0,(st.peek||0)-dt);const show=!st.started||st.peek>0||(ctl&&(st.idle||0)>3);document.body.classList.toggle('hudoff',!show);}
   if(toastT>0){toastT-=dt;if(toastT<=0)$('toast').classList.remove('on');}
@@ -1706,7 +1800,34 @@ const music=(()=>{let on=true,cur='valse',out=null,rev=null,noise=null,timer=nul
         if(loop%2===1||bar>=8)pluck(tt,m+12,.035,1.4,4);});
       // tolling bell at phrase starts
       if(bar%8===0)pluck(t,50+24,.06,4,5);}};
-  const TR={epique:E,douce:W,valse:VA,boss:BO,fort:FT,finale:FI};
+  // ---- the secret star road: inspiring and open, E major, 84 bpm. Shimmering arpeggios, warm strings,
+  // a soaring lead that climbs phrase after phrase, soft timpani and bells: the feeling of rising toward the stars.
+  const cE=[40,64,68,71],cBd=[39,63,66,71],cCm=[37,64,68,73],cA=[33,64,69,73],cB=[35,63,66,71],cFm=[30,61,66,69],cBs=[35,64,66,71];
+  const CO={unit:4*60/84,beat:60/84,
+    CH:[cE,cBd,cCm,cA, cE,cB,cA,cB, cFm,cA,cE,cB, cCm,cA,cBs,cB],
+    MEL:[[[0,76,2],[2,78,1],[3,80,1]],[[0,78,3],[3,75,1]],[[0,76,2],[2,80,2]],[[0,81,3],[3,80,1]],
+         [[0,83,2],[2,80,1],[3,78,1]],[[0,78,2],[2,75,2]],[[0,76,1],[1,78,1],[2,81,2]],[[0,78,4]],
+         [[0,78,2],[2,81,1],[3,85,1]],[[0,85,2],[2,83,2]],[[0,83,1],[1,80,1],[2,88,2]],[[0,87,3],[3,85,1]],
+         [[0,85,2],[2,83,1],[3,81,1]],[[0,81,2],[2,85,2]],[[0,83,4]],[[0,83,2],[2,87,2]]],
+    play(i,t){const B=this.beat,bar=i%16,loop=Math.floor(i/16),c=this.CH[bar];
+      // warm string pad, slow swell, a choir octave on the second half
+      c.slice(1).forEach((m,k)=>[-7,7].forEach(d=>voice(t,4*B,m-12,'sawtooth',.008,.9,.9,1300+k*120,1,d)));
+      if(bar>=8)c.slice(1).forEach(m=>voice(t,4*B,m,'triangle',.006,1.2,1,2200,1));
+      // bass, soft and round
+      voice(t,2*B,c[0],'triangle',.05,.02,.4,500,1);voice(t+2*B,2*B,c[0]+(bar%2?7:12),'triangle',.04,.02,.4,500,1);
+      // shimmering 16th arpeggio across two octaves
+      const arp=[c[1],c[2],c[3],c[1]+12,c[2]+12,c[3]+12,c[1]+12+(bar>=8?12:0),c[3]];
+      for(let k=0;k<16;k++)pluck(t+k*B/4,arp[k%8],k%4?.022:.032,.9,3);
+      // soaring lead: soft triangle doubled by a sine an octave up on the second pass
+      this.MEL[bar].forEach(([b,m,l])=>{const tt=t+b*B,d=l*B*.95;voice(tt,d,m-12,'triangle',.05,.08,.5,3000,1,-3);voice(tt,d,m-12,'sine',.03,.1,.5,3000,1,3);
+        if(loop%2===1)voice(tt,d,m,'sine',.018,.15,.6,4000,1);});
+      // soft timpani pulse, gentle hi shimmer, bells at phrase starts, a rising sweep into the second half
+      timp(t,c[0]+12,.12);if(bar%2===1)timp(t+2.5*B,c[0]+19,.07);
+      for(let k=0;k<4;k++)hit(t+k*B+B/2,.006,.08,'highpass',9000);
+      if(bar%4===0)pluck(t,c[1]+24,.05,3.2,4);
+      if(bar===7||bar===15)for(let k=0;k<8;k++)pluck(t+2*B+k*B/4,c[1]+12+k*2,.02+k*.004,.8,2);}};
+
+  const TR={epique:E,douce:W,valse:VA,boss:BO,fort:FT,finale:FI,cosmos:CO};
   function mkBus(){const dry=ac.createGain(),wet=ac.createGain();dry.gain.value=0;wet.gain.value=0;dry.connect(out);wet.connect(rev);return {dry,wet};}
   function fade(b,v,sec){[b.dry,b.wet].forEach(g=>{g.gain.cancelScheduledValues(ac.currentTime);g.gain.setValueAtTime(g.gain.value,ac.currentTime);g.gain.linearRampToValueAtTime(v,ac.currentTime+sec);});}
   function tick(){if(!ac||!on||!playing)return;const tr=TR[playing];while(next<ac.currentTime+.35){tr.play(step,next);next+=tr.unit;step++;}}
@@ -1804,7 +1925,7 @@ function openingTick(dt){const o=st.opening;o.t+=dt;const t=o.t,sh=st.shot;if(!s
     sh.pos.set(c.x+11-e*4,c.y+6-e*1.5,c.z-9+e*16);sh.tgt.set(c.x,c.y+1.6,c.z);}}
 function openTalk(text,onPage){const pages=[].concat(text);st.talk={pages,p:0,text:pages[0],i:0,age:0,onPage};onPage&&onPage(0);st.vt.set(0,0,0);const np=npc.g.position;st.facing.set(np.x-st.pos.x,0,np.z-st.pos.z).normalize();
   $('talktext').textContent='';$('talk').hidden=false;beep(660,880,.12,'sine',.06);}
-function closeTalk(){st.talk=null;$('talk').hidden=true;st.jumpBuf=0;st.cool=.3;if(st.opening){st.opening=null;st.shot=null;document.body.classList.remove('cine');$('skiphint').classList.remove('on');st.camF.set(0,0,1);st.pitch=.42;}}
+function closeTalk(){const then=st.talk&&st.talk.then;st.talk=null;if(then)setTimeout(then,80);$('talk').hidden=true;st.jumpBuf=0;st.cool=.3;if(st.opening){st.opening=null;st.shot=null;document.body.classList.remove('cine');$('skiphint').classList.remove('on');st.camF.set(0,0,1);st.pitch=.42;}}
 function openDome(dm){st.menu=dm;st.vt.set(0,0,0);const G=GAL[dm.g];$('dometitle').textContent=G.name;const box=$('missions');box.innerHTML='';
   G.missions.forEach((M,i)=>{const got=gotIn(dm.g).includes(i),locked=i>0&&!gotIn(dm.g).includes(i-1),b=document.createElement('button');b.className='mission'+(got?' done':'')+(locked?' locked':'');
     b.innerHTML='<svg viewBox="-1 -1 2 2"><path d="'+$('sp').getAttribute('d')+'" fill="'+(got?(M.boss?'#b784ff':'#ffd23f'):'none')+'" stroke="'+(got?(M.boss?'#6a3ab0':'#b8860b'):'#9fd8ff')+'" stroke-width=".09"/></svg><span>Étoile '+(i+1)+' · '+(locked?'???':M.name)+'</span><small>'+(locked?'🔒 Récupère d\'abord l\'étoile '+i+'.':M.desc)+'</small>';
@@ -1827,6 +1948,7 @@ function openPause(){if(!canPause()||st.pause)return;st.pause=true;for(const k i
   $('pause').hidden=false;music.duck(true);beep(520,780,.12,'sine',.05);setTimeout(()=>$('presume').focus(),30);}
 function closePause(){if(!st.pause)return;st.pause=false;$('pause').hidden=true;st.jumpBuf=0;st.spinBuf=0;st.cool=.2;music.duck(false);canvas.focus&&canvas.focus();}
 $('presume').addEventListener('click',closePause);
+$('pkeys').addEventListener('click',openBinds);$('bclose').addEventListener('click',closeBinds);$('breset').addEventListener('click',()=>{binds={k:{},p:{}};rebinding=null;remap();renderBinds();});remap();
 $('phub').addEventListener('click',()=>{closePause();if(LV&&!LV.hub)warp('hub',null);});
 $('ptitlebtn').addEventListener('click',()=>{closePause();toTitle();});
 setInterval(()=>{if(st.started&&!st.done)persist();},5000);
