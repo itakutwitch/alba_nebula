@@ -63,6 +63,8 @@ var hp := 3
 var cool := 0.0
 var flight = null          # flying between worlds on a launch star
 var dead := false
+var fly_t := 0.0          # free flight with the brown feather (Comet only)
+var wings: Node3D
 
 # --- visuals
 var model: Node3D          # turned toward `facing`
@@ -291,6 +293,16 @@ func step(dt: float) -> void:
 	crouch = ctl and grounded and _crouch_held()
 	if crouch:
 		want *= 0.35
+	# free flight (feather): glides forward, left/right steers, up/down inverted like a plane, jump = faster
+	if fly_t > 0.0:
+		fly_t -= dt
+		if not grounded and ctl:
+			var fa0 := tangent(facing, up).rotated(up, -clampf(inp.x, -1.0, 1.0) * dt * 2.4)
+			facing = fa0
+			want = fa0 * SPEED * 1.6 * (1.5 if Input.is_action_pressed("jump") else 1.0)
+			recenter = maxf(recenter, 0.06)
+		else:
+			want *= 1.6
 	if grounded:
 		land_t += dt
 	var rate := 0.0
@@ -394,7 +406,7 @@ func step(dt: float) -> void:
 
 	# ground pound: crouch in the air
 	var cr_now := ctl and _crouch_held()
-	if cr_now and not cr_prev and not grounded and pound == null and ledge == null and not long_j:
+	if cr_now and not cr_prev and not grounded and pound == null and ledge == null and not long_j and fly_t <= 0.0:
 		pound = {"t": 0.0}
 		vt = Vector3.ZERO
 		vr = 0.0
@@ -404,6 +416,8 @@ func step(dt: float) -> void:
 	cr_prev = cr_now
 
 	vr -= G * dt * (0.45 if (spin_t > 0.0 and vr < 0.0) else 1.0)
+	if fly_t > 0.0 and not grounded:
+		vr += (-clampf(inp.y, -1.0, 1.0) * 8.0 - vr) * (1.0 - exp(-dt * 3.0))
 	if pound != null and not grounded:
 		pound.t += dt
 		vt = Vector3.ZERO
@@ -548,7 +562,7 @@ func _flat_phys(pl, prev: Vector3, dt: float, want: Vector3, ctl: bool) -> void:
 		var n: Vector3 = pl.basis * Vector3(po[0], 0, po[1])
 		var into := vt.dot(n)
 		# ledge grab: falling against a wall whose top is at hand height
-		if ctl and not grounded and vr < 0.0 and s.move.is_empty() and pound == null and ledge_cd <= 0.0 and ledge == null \
+		if ctl and not grounded and vr < 0.0 and s.move.is_empty() and pound == null and ledge_cd <= 0.0 and ledge == null and fly_t <= 0.0 \
 				and top - lp.y > 0.9 and top - lp.y < 1.75 and not _blocked_above(pl, s, top, lp.x - po[0] * 0.6, lp.z - po[1] * 0.6):
 			ledge = {"s": s, "top": top, "nx": po[0], "nz": po[1], "hx": lp.x, "hz": lp.z, "t": 0.0, "climb": null}
 			long_j = false
@@ -750,6 +764,25 @@ func _build_model() -> void:
 		foot.position = Vector3(0, -0.12, 0)
 		foot_root.add_child(foot)
 		feet.append(foot_root)
+	# brown wings, shown while flying with the feather
+	wings = Node3D.new()
+	body.add_child(wings)
+	var wm := _mat(Color("9a6a44"), 0.7)
+	wm.cull_mode = BaseMaterial3D.CULL_DISABLED
+	for sx in [-1, 1]:
+		var w := Node3D.new()
+		w.position = Vector3(0.12 * sx, 1.05, 0.22)
+		wings.add_child(w)
+		for i in 5:
+			var pm := QuadMesh.new()
+			pm.size = Vector2(0.18, 0.75 - i * 0.08)
+			var f := MeshInstance3D.new()
+			f.mesh = pm
+			f.material_override = wm
+			f.position = Vector3(sx * (0.15 + i * 0.13), 0.05 - i * 0.04, 0)
+			f.rotation.z = sx * (0.6 + i * 0.18)
+			w.add_child(f)
+	wings.visible = false
 	var hair := MeshInstance3D.new()
 	var hrm := CapsuleMesh.new()
 	hrm.radius = 0.22
@@ -806,5 +839,12 @@ func _animate(dt: float, mag: float) -> void:
 		feet[1].rotation.x = -0.1
 	arms[0].rotation.z = -az    # left arm (on -X) lifts outward
 	arms[1].rotation.z = az
+	wings.visible = fly_t > 0.0
+	if wings.visible:
+		var k := minf(1.0, fly_t / 4.0)
+		var fl := sin(Time.get_ticks_msec() / 1000.0 * (3.0 if grounded else 11.0))
+		wings.scale = Vector3.ONE * (0.35 + 0.65 * k)
+		(wings.get_child(0) as Node3D).rotation.z = 0.35 + fl * 0.5
+		(wings.get_child(1) as Node3D).rotation.z = -0.35 - fl * 0.5
 	# soft red tint while hurt (no flashing)
 	model.visible = true

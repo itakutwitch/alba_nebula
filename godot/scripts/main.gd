@@ -33,8 +33,12 @@ var warp_to := ""
 var warp_from := ""       # galaxy to come back to on the Comet
 var warped := false
 var dome_open := false
-var dome_cool := 0.0
+var menu_cool := 0.0
 var persist_t := 0.0
+var talking := false
+var talk_then: Callable = Callable()
+var arrive_msg := ""      # what Lyra says when Alba is back on the Comet
+var arrive_t := 0.0
 var idle_t := 0.0
 var title_root: Node3D
 var title_cam: Camera3D
@@ -70,6 +74,7 @@ func _ready() -> void:
 	ui.to_hub.connect(_on_pause_hub)
 	ui.to_title.connect(_on_pause_title)
 	ui.volume.connect(_apply_volume)
+	ui.talk_closed.connect(_on_talk_closed)
 	_setup_title_scene()
 	show_title()
 
@@ -198,6 +203,8 @@ func _on_slot(i: int) -> void:
 	_enter("hub", "")
 	if is_new:
 		_face_deck(Vector3(0, 0, -1.2))
+		arrive_msg = "intro"
+		arrive_t = 1.0
 	save.persist()
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
@@ -207,6 +214,7 @@ func load_level(id: String) -> void:
 	if level:
 		level.queue_free()
 	level_id = id
+	alba.fly_t = 0.0
 	level = Node3D.new()
 	level.set_script(LevelScript)
 	level.name = "Level"
@@ -323,9 +331,12 @@ func _on_star(kind: String) -> void:
 	alba.vt = Vector3.ZERO
 	var d: Dictionary = level.data
 	if kind == "green":
-		save.add_green(level_id)
+		if save.add_green(level_id) and save.green_got() >= 9:
+			arrive_msg = "green"
 	elif d.get("galaxy") != null and d.get("mission") != null:
-		save.add_star(String(d.galaxy), int(d.mission))
+		if save.add_star(String(d.galaxy), int(d.mission)) and int(d.mission) == 2:
+			var next_msg := {"jardin": "givre", "givre": "fort", "fort": "scope"}
+			arrive_msg = String(next_msg.get(String(d.galaxy), ""))
 	save.persist()
 	toast.text = "Étoile obtenue !"
 	toast_t = 2.4
@@ -335,7 +346,110 @@ func _on_star(kind: String) -> void:
 
 # ------------------------------------------------------------------ menus
 func _can_pause() -> bool:
-	return state == "play" and busy <= 0.0 and not dome_open and alba.flight == null and not alba.dead
+	return state == "play" and busy <= 0.0 and not dome_open and not talking and alba.flight == null and not alba.dead
+
+
+## Opens the dialogue box; `then` runs once it is closed.
+func talk(pages: Array, who := "Lyra", then := Callable(), at := Vector3.INF) -> void:
+	talking = true
+	talk_then = then
+	alba.controls = false
+	alba.vt = Vector3.ZERO
+	var target: Vector3 = at
+	if at == Vector3.INF and hub:
+		target = hub.lyra.global_position
+	if hub and who == "Lyra":
+		hub.lyra.talking = true
+	if target != Vector3.INF:
+		var f: Vector3 = target - alba.pos
+		f -= alba.up * f.dot(alba.up)
+		if f.length_squared() > 0.01:
+			alba.facing = f.normalized()
+	ui.open_talk(pages, who)
+
+
+func _on_talk_closed() -> void:
+	talking = false
+	if hub:
+		hub.lyra.talking = false
+	menu_cool = 0.3
+	if talk_then.is_valid():
+		var t := talk_then
+		talk_then = Callable()
+		t.call()
+
+
+func _arrival_talk(kind: String) -> void:
+	match kind:
+		"intro":
+			talk(["Oh, enfin tu es réveillée. Je suis Lyra, et je t'ai trouvée flottante dans l'espace, toute seule…",
+				"Alors je t'ai amenée ici. C'est mon vaisseau, le Comet ! Il est un peu cassé, mais c'est tout ce que j'ai…",
+				"Dis-moi, tu pourrais m'aider ? Il faut récupérer du carburant !",
+				"Va dans le dôme vert, là-bas. Tu y trouveras certainement quelque chose !"])
+		"givre":
+			talk(["Grâce à ton courage, une nouvelle nébuleuse est accessible. Fais attention à toi."])
+		"fort":
+			talk(["Tu as vaincu la Reine Taupe ! Le dernier dôme s'est ouvert, tout en haut du Comet. Il mène à une forteresse… Fais très attention à toi."])
+		"scope":
+			talk(["Tu as vaincu le Chevalier d'Ombre ! Le Comet a assez de carburant pour repartir… Tu vois le vieux télescope, à la proue ? On dit qu'il s'éveille à la lumière des étoiles vertes, cachées une par niveau. Va lui jeter un œil !"])
+		"green":
+			talk(["Les neuf étoiles vertes ! Tu les as toutes trouvées… Regarde la proue : le vieux télescope s'est mis à briller. Va voir ce qu'il montre !"])
+
+
+func _use_scope() -> void:
+	var at := Vector3(0, 0, 30)
+	if save.green_got() < 9:
+		if save.has("fort", 2):
+			var n: int = save.green_got()
+			talk(["Le télescope reste tout sombre… Il ne s'allume qu'à la lumière des étoiles vertes.",
+				"On raconte qu'il y en a une dans chaque niveau, depuis que le Chevalier est tombé. Elles flottent là où personne n'ose aller : au-dessus du vide, ou tout là-haut dans le ciel.",
+				"Il faudra du courage… et tes meilleurs sauts. Tends l'oreille : près d'elles, on entend tinter de petites clochettes.",
+				("Tu en as déjà trouvé %d sur 9. Continue !" % n) if n > 0 else "Tu n'en as encore trouvé aucune. Bonne chasse !"], "Lyra", Callable(), at)
+		else:
+			talk(["Ce vieux télescope ne montre que des étoiles très lointaines… Reviens plus tard, qui sait ?"], "Lyra", Callable(), at)
+		return
+	talk(["Quoi ?! Une constellation que je n'avais jamais vue… Elle dessine un chemin qui monte jusqu'aux étoiles.",
+		"C'est très haut, et le chemin a l'air dangereux. Accroche-toi bien, Alba !"], "Lyra", func(): warp("cosmos:0", ""), at)
+
+
+func _key_name(action: String) -> String:
+	for ev in InputMap.action_get_events(action):
+		var ke := ev as InputEventKey
+		if ke:
+			var k: Key = DisplayServer.keyboard_get_keycode_from_physical(ke.physical_keycode)
+			return "[" + OS.get_keycode_string(k) + "]"
+	return "[?]"
+
+
+func _pad_name(action: String) -> String:
+	var names := {JOY_BUTTON_A: "A", JOY_BUTTON_B: "B", JOY_BUTTON_X: "X", JOY_BUTTON_Y: "Y",
+		JOY_BUTTON_LEFT_SHOULDER: "LB", JOY_BUTTON_RIGHT_SHOULDER: "RB", JOY_BUTTON_START: "Start", JOY_BUTTON_BACK: "Select"}
+	for ev in InputMap.action_get_events(action):
+		var jb := ev as InputEventJoypadButton
+		if jb:
+			return "[" + String(names.get(jb.button_index, "bouton %d" % jb.button_index)) + "]"
+		var jm := ev as InputEventJoypadMotion
+		if jm and jm.axis == JOY_AXIS_TRIGGER_LEFT:
+			return "[LT]"
+	return "[?]"
+
+
+func _read_guide() -> void:
+	var C := func(a: String) -> String: return _key_name(a) + " au clavier, " + _pad_name(a) + " à la manette"
+	var mv := " ".join([_key_name("move_forward"), _key_name("move_left"), _key_name("move_back"), _key_name("move_right")])
+	var cr := _key_name("crouch") + " / " + _pad_name("crouch")
+	talk(["Un petit carnet tout corné… « Petit guide de la voyageuse des étoiles ». Quelqu'un a griffonné dans les marges.",
+		"Se déplacer : " + mv + " (ou les flèches) au clavier, le stick gauche à la manette. Regarder autour de soi : la souris, ou le stick droit. Recentrer la caméra derrière toi : " + C.call("cam") + ".",
+		"Sauter, parler, lire : " + C.call("jump") + ". Tournoyer : " + C.call("spin") + ". S'accroupir : " + C.call("crouch") + ". Menu pause : " + C.call("pause") + ".",
+		"Le tournoiement fait tomber les slimes, active les étoiles propulseurs, et en l'air il te redonne un petit élan vers le haut. Une seule fois par saut !",
+		"Double et triple saut : en courant, saute de nouveau juste au moment où tu touches le sol. Le deuxième saut monte plus haut, et le troisième encore plus.",
+		"Saut en longueur : en pleine course, accroupis-toi " + cr + " puis saute aussitôt. Tu files très loin, mais tout près du sol.",
+		"Saut arrière : à l'arrêt, reste accroupi et saute. Alba fait un salto en arrière, très haut.",
+		"Salto latéral : en courant, repars d'un coup dans l'autre sens et saute pendant qu'Alba dérape. Un bond très haut, en tournant.",
+		"Charge au sol : en plein saut, appuie sur " + cr + ". Alba fait une galipette, puis fonce droit vers le sol. Parfait pour viser un atterrissage… et pour écraser les slimes !",
+		"Prise de rebord : si tu tombes contre le bord d'une plateforme, Alba s'y agrippe. Saute ou pousse vers le mur pour te hisser ; accroupis-toi ou tire en arrière pour lâcher prise.",
+		"Note dans la marge : « Tournoyer tout en haut d'un saut, c'est le secret pour aller toujours un peu plus haut… ou un peu plus loin. »"],
+		"Petit guide", Callable(), Vector3(-11.8, 0, -4.4))
 
 
 func _on_mission(g: String, i: int) -> void:
@@ -346,7 +460,7 @@ func _on_mission(g: String, i: int) -> void:
 
 func _on_dome_closed() -> void:
 	dome_open = false
-	dome_cool = 0.3
+	menu_cool = 0.3
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 
@@ -394,20 +508,37 @@ func _physics_process(delta: float) -> void:
 		persist_t = 0.0
 		save.persist()
 	if hub:
-		hub.tick(delta)
+		hub.tick(delta, alba)
+	if arrive_msg != "" and busy <= 0.0 and hub and not talking:
+		arrive_t -= delta
+		if arrive_t <= 0.0:
+			var m := arrive_msg
+			arrive_msg = ""
+			_arrival_talk(m)
 	# in front of an open dome, the jump button opens the choice of stars
-	if dome_cool > 0.0:
-		dome_cool -= delta
-		if dome_cool <= 0.0 and busy <= 0.0:
+	if menu_cool > 0.0:
+		menu_cool -= delta
+		if menu_cool <= 0.0 and busy <= 0.0:
 			alba.controls = true
-	if hub and not dome_open and dome_cool <= 0.0 and busy <= 0.0 and alba.controls and alba.grounded \
+	if hub and not dome_open and not talking and menu_cool <= 0.0 and busy <= 0.0 and alba.controls and alba.grounded \
 			and Input.is_action_just_pressed("jump"):
 		var g: String = hub.dome_at(alba.pos)
-		if g != "":
+		var lyra_ok: bool = hub.lyra.can_talk(alba.pos, alba.facing)
+		if hub.near_feather(alba.pos):
+			alba.fly_t = 40.0
+			alba.grounded = false
+			alba.vr = 9.0
+		elif hub.near_book(alba.pos) and not lyra_ok:
+			_read_guide()
+		elif g != "":
 			dome_open = true
 			alba.controls = false
 			alba.vt = Vector3.ZERO
 			ui.open_dome(g)
+		elif hub.near_scope(alba.pos, alba.facing) and not lyra_ok:
+			_use_scope()
+		elif lyra_ok:
+			talk(["Bienvenue sur mon vaisseau !"])
 	if busy > 0.0 and after_busy == "star":
 		alba._animate(delta, 0.0)       # Alba rises away with her star
 	else:
@@ -455,6 +586,7 @@ func _busy_step(delta: float) -> void:
 				fade.color.a = 1.0
 				busy = 0.6
 				after_busy = "fadein"
+				arrive_t = 0.8
 				return
 		"warp":
 			fade.color.a = clampf(1.0 - absf(busy - 0.5) / 0.5, 0.0, 1.0)

@@ -27,6 +27,13 @@ Projet Godot 4.3 placé à côté du jeu navigateur (`../index.html`), qui reste
 - Une étoile ramène sur le Comet devant le dôme de sa galaxie. Étoiles vertes après le Chevalier.
 - Menu pause (Entrée, Échap ou Start) : reprendre, retour sur le Comet, volumes, menu principal.
 
+## Étape 4b : Lyra, télescope, plume et petit guide (fait)
+- Lyra sur le pont du Comet : elle se tourne vers Alba, parle (bouton de saut) et rit quand Alba tournoie près d'elle.
+  Elle accueille un nouveau fichier et annonce chaque dôme débloqué.
+- Le télescope de la proue : indices après le Chevalier, puis la Voie des Astres avec les 9 étoiles vertes.
+- La bibliothèque du coin lecture : le petit guide des commandes et des sauts (touches réelles du clavier).
+- La plume marron (après la Voie des Astres) : vol libre de 40 s sur le Comet, haut/bas inversés, saut pour accélérer.
+
 ## Commandes
 | Action | Clavier | Manette |
 |---|---|---|
@@ -43,9 +50,10 @@ Projet Godot 4.3 placé à côté du jeu navigateur (`../index.html`), qui reste
 - `scripts/alba.gd` : physique d'Alba, sauts, caméra, modèle provisoire.
 - `scripts/things.gd` : décors, pièges, étoiles, étoiles propulseurs, slimes.
 - `scripts/bosses.gd` : les trois boss.
-- `scripts/hub.gd` : le Comet et ses dômes.
+- `scripts/hub.gd` : le Comet, ses dômes, le télescope et la plume.
+- `scripts/npc.gd` : Lyra.
 - `scripts/save.gd` : les 3 fichiers de sauvegarde et les volumes.
-- `scripts/ui.gd` : écran titre, choix des étoiles d'un dôme, menu pause.
+- `scripts/ui.gd` : écran titre, choix des étoiles d'un dôme, menu pause, boîte de dialogue.
 - `scripts/main.gd` : chargement des niveaux, commandes, ciel.
 
 Le dossier `.godot/` est le cache de Godot : il est ignoré par git et se recrée tout seul.

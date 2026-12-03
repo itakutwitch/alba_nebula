@@ -9,6 +9,8 @@ signal resume
 signal to_hub
 signal to_title
 signal volume(kind: String, v: float)
+signal talk_closed
+signal talk_page(p: int)
 
 const GALS := {
 	"jardin": {"name": "Galaxie du Jardin", "missions": [
@@ -40,6 +42,13 @@ var pause: Control
 var p_info: Label
 var p_hub: Button
 var p_vol := {}
+var talk: Control
+var talk_name: Label
+var talk_text: Label
+var t_pages: Array = []
+var t_p := 0
+var t_i := 0.0
+var t_speed := 38.0
 
 
 func _ready() -> void:
@@ -175,6 +184,73 @@ func build(sv) -> void:
 	ti.pressed.connect(func(): to_title.emit())
 	p[1].add_child(ti)
 	_vol_text()
+	# ---- dialogue box at the bottom of the screen
+	talk = Control.new()
+	talk.set_anchors_preset(Control.PRESET_FULL_RECT)
+	talk.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(talk)
+	var tp := PanelContainer.new()
+	tp.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
+	tp.offset_left = -420
+	tp.offset_right = 420
+	tp.offset_top = -210
+	tp.offset_bottom = -30
+	tp.add_theme_stylebox_override("panel", _style(Color(0.07, 0.07, 0.18, 0.9), Color(0.7, 0.75, 1.0, 0.4), 20, 24))
+	talk.add_child(tp)
+	var tb := VBoxContainer.new()
+	tp.add_child(tb)
+	talk_name = _label("Lyra", 22, Color("ffe27a"))
+	talk_name.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	tb.add_child(talk_name)
+	talk_text = Label.new()
+	talk_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	talk_text.custom_minimum_size = Vector2(780, 100)
+	talk_text.add_theme_font_size_override("font_size", 22)
+	talk_text.add_theme_color_override("font_color", Color("f2efff"))
+	tb.add_child(talk_text)
+	talk.visible = false
+
+
+# ------------------------------------------------------------------ dialogue
+func open_talk(pages: Array, who := "Lyra", speed := 38.0) -> void:
+	t_pages = pages
+	t_p = 0
+	t_speed = speed
+	talk_name.text = who
+	talk.visible = true
+	_show_page()
+
+
+func _show_page() -> void:
+	t_i = 0.0
+	talk_text.text = String(t_pages[t_p])
+	talk_text.visible_characters = 0
+	talk_page.emit(t_p)
+
+
+func close_talk() -> void:
+	if not talk.visible:
+		return
+	talk.visible = false
+	talk_closed.emit()
+
+
+func _advance() -> void:
+	if t_i < talk_text.text.length():
+		t_i = talk_text.text.length()
+		talk_text.visible_characters = -1
+		return
+	t_p += 1
+	if t_p >= t_pages.size():
+		close_talk()
+	else:
+		_show_page()
+
+
+func _process(delta: float) -> void:
+	if talk and talk.visible and not get_tree().paused:
+		t_i = minf(talk_text.text.length(), t_i + delta * t_speed)
+		talk_text.visible_characters = int(t_i)
 
 
 # ------------------------------------------------------------------ title
@@ -360,6 +436,10 @@ func _vol_text() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if talk.visible and not pause.visible and (event.is_action_pressed("jump") or event.is_action_pressed("ui_accept") or event.is_action_pressed("spin")):
+		_advance()
+		get_viewport().set_input_as_handled()
+		return
 	if dome.visible and event.is_action_pressed("ui_cancel"):
 		close_dome()
 		get_viewport().set_input_as_handled()

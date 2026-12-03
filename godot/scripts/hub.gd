@@ -14,6 +14,9 @@ var pl              # the deck (flat body 0 of the hub)
 var save            # save.gd
 var domes: Array = []
 var spinners: Array = []     # [node, speed]
+var lyra                     # npc.gd
+var feather: Node3D = null
+const NpcScript := preload("res://scripts/npc.gd")
 var _mats := {}
 
 
@@ -238,6 +241,27 @@ func build(body, sv) -> void:
 			var p := A.lerp(B, u) - Vector3(0, sin(u * PI) * 1.2, 0)
 			var col: Color = pc[(i + j) % 5]
 			_add(_sph(0.1, 6), _m("bulb" + str((i + j) % 5), col, col * 0.6, 0.5, 0.0), p)
+	# the telescope wakes up once the 9 green stars are found
+	if save.green_got() >= 9:
+		_add(_sph(0.24, 10), _m("lens", Color.WHITE, Color("9fd8ff"), 0.3, 0.0), Vector3(0, 2.25, 30.8))
+		_add(_torus(1.12, 0.12), _m("halo", Color("9fd8ff"), Color("3fa0ff"), 0.5, 0.0, 0.55), Vector3(0, 0.06, 30))
+	# Lyra
+	lyra = Node3D.new()
+	lyra.set_script(NpcScript)
+	lyra.position = Vector3(0, 0, 2.5)
+	add_child(lyra)
+	lyra.build()
+	_obs(0, 2.5, 0.45, 2.0)
+	# the brown feather, on the floating garden, after the secret level
+	if save.has("cosmos", 0):
+		feather = Node3D.new()
+		feather.position = Vector3(-9.2, 7.9, 17.6)
+		add_child(feather)
+		var vane := _add(_sph(0.5, 12), _m("vane", Color("8a5a34"), Color("2a1608"), 0.7, 0.0), Vector3.ZERO, feather)
+		vane.scale = Vector3(0.45, 1.8, 0.08)
+		_add(_cyl(0.018, 0.03, 1.9, 6), _m("rach", Color("e8d0a8")), Vector3(0, -0.05, 0), feather)
+		_add(_sph(0.9, 16), _m("fglow", Color("ffd9a0"), Color("806040"), 1.0, 0.0, 0.12), Vector3.ZERO, feather)
+		feather.rotation.z = 0.4
 	# the three domes
 	for g in GAL:
 		_build_dome(g)
@@ -310,6 +334,28 @@ func arrival(g: String) -> Vector3:
 	return Vector3(0, 0, -1.2)
 
 
-func tick(dt: float) -> void:
+func tick(dt: float, alba) -> void:
 	for s in spinners:
 		s[0].rotation.y += dt * s[1]
+	lyra.tick(dt, alba.pos, alba.spin_t > 0.0)
+	if feather:
+		feather.visible = alba.fly_t <= 0.0
+		feather.rotation.y += dt * 1.2
+		feather.position.y = 7.9 + sin(Time.get_ticks_msec() / 600.0) * 0.12
+
+
+func near_feather(p: Vector3) -> bool:
+	return feather != null and feather.visible and pl.to_l(p).distance_to(feather.position) < 2.4
+
+
+func near_book(p: Vector3) -> bool:
+	var lp: Vector3 = pl.to_l(p)
+	return absf(lp.y) < 0.6 and Vector2(lp.x + 11.8, lp.z + 4.4).length() < 2.6
+
+
+func near_scope(p: Vector3, facing: Vector3) -> bool:
+	var lp: Vector3 = pl.to_l(p)
+	var d := Vector2(-lp.x, 30.0 - lp.z)
+	if absf(lp.y) > 1.0 or d.length() > 2.6 or d.length() < 0.1:
+		return false
+	return Vector2(facing.x, facing.z).normalized().dot(d.normalized()) > 0.3
