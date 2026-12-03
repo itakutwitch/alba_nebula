@@ -6,6 +6,7 @@ extends Node3D
 const LevelScript := preload("res://scripts/level.gd")
 const AlbaScript := preload("res://scripts/alba.gd")
 const ThingsScript := preload("res://scripts/things.gd")
+const BossScript := preload("res://scripts/bosses.gd")
 
 var all: Dictionary
 var ids: Array = []
@@ -13,6 +14,8 @@ var index := 1               # start on the first garden level
 var level   # level.gd node
 var alba    # alba.gd node
 var things   # things.gd node
+var boss = null   # bosses.gd node, in boss levels
+var boss_bar: Label
 var label: Label
 var label_t := 0.0
 var toast: Label
@@ -58,13 +61,27 @@ func _ready() -> void:
 	toast = Label.new()
 	toast.set_anchors_preset(Control.PRESET_CENTER_TOP)
 	toast.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	toast.position = Vector2(-200, 90)
-	toast.size = Vector2(400, 60)
+	toast.offset_left = -260
+	toast.offset_right = 260
+	toast.offset_top = 90
+	toast.offset_bottom = 150
 	toast.add_theme_font_size_override("font_size", 40)
 	toast.add_theme_color_override("font_color", Color("ffe27a"))
 	toast.add_theme_constant_override("outline_size", 8)
 	toast.add_theme_color_override("font_outline_color", Color(0.1, 0.08, 0.2))
 	cl.add_child(toast)
+	boss_bar = Label.new()
+	boss_bar.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
+	boss_bar.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	boss_bar.offset_left = -240
+	boss_bar.offset_right = 240
+	boss_bar.offset_top = -80
+	boss_bar.offset_bottom = -30
+	boss_bar.add_theme_font_size_override("font_size", 26)
+	boss_bar.add_theme_color_override("font_color", Color("f0e6ff"))
+	boss_bar.add_theme_constant_override("outline_size", 6)
+	boss_bar.add_theme_color_override("font_outline_color", Color(0.1, 0.08, 0.2))
+	cl.add_child(boss_bar)
 	load_level(ids[index])
 
 
@@ -83,6 +100,12 @@ func load_level(id: String) -> void:
 	level.add_child(things)
 	things.build(level, level.data, all.get("green", {}), true)
 	things.star_taken.connect(_on_star)
+	boss = null
+	if level.data.get("boss") is Dictionary:
+		boss = Node3D.new()
+		boss.set_script(BossScript)
+		level.add_child(boss)
+		boss.build(things, level, level.data)
 	cp_body = null
 	busy = 0.0
 	fade.color.a = 0.0
@@ -149,6 +172,8 @@ func _physics_process(delta: float) -> void:
 	else:
 		alba.step(delta)
 	things.tick(delta, alba)
+	if boss:
+		boss.tick(delta, alba)
 	# checkpoints: reaching a checkpoint world
 	if level.data.get("cps", false) and alba.grounded and not alba.dead:
 		var B = level.bodies[alba.planet]
@@ -165,6 +190,8 @@ func _physics_process(delta: float) -> void:
 				else:
 					lives -= 1
 				_spawn()
+				if boss:
+					boss.reset()
 				hearts_t = 3.0
 		elif after_busy == "next":
 			alba.pos += alba.up * delta * clampf(3.2 - busy - 1.6, 0.0, 9.0) * 8.0
@@ -186,6 +213,9 @@ func _process(delta: float) -> void:
 	hearts_t -= delta
 	hearts.text = "♥".repeat(alba.hp) + "♡".repeat(3 - alba.hp) + "   × " + str(lives)
 	hearts.modulate.a = clampf(hearts_t, 0.0, 1.0)
+	boss_bar.visible = boss != null and boss.show_bar()
+	if boss_bar.visible:
+		boss_bar.text = boss.title + "   " + "◆".repeat(maxi(0, boss.hp)) + "◇".repeat(3 - maxi(0, boss.hp))
 
 
 func _unhandled_input(event: InputEvent) -> void:

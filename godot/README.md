@@ -14,6 +14,12 @@ Projet Godot 4.3 placé à côté du jeu navigateur (`../index.html`), qui reste
   salto latéral, tournoiement, accroupi, charge au sol, prise de rebord, gravité qui change de monde.
 - Caméra : souris (clic dans la fenêtre pour la capturer, Échap pour la libérer), stick droit, recentrer.
 
+## Étape 2 : pièges, décors, étoiles, slimes et vies (fait)
+
+## Étape 3 : les boss (fait)
+- Grand Slime (Jardin 3), Reine Taupe (Givre 3), Chevalier d'Ombre (Forteresse 3), 3 points de vie chacun.
+- Chacun libère une étoile violette. Une mort remet le boss à zéro.
+
 ## Commandes
 | Action | Clavier | Manette |
 |---|---|---|
@@ -29,6 +35,8 @@ Projet Godot 4.3 placé à côté du jeu navigateur (`../index.html`), qui reste
 - `scripts/bodies.gd` : les mondes (plateaux de formes D/B, planètes) et leurs calculs.
 - `scripts/level.gd` : construction visuelle d'un niveau et ce qui bouge.
 - `scripts/alba.gd` : physique d'Alba, sauts, caméra, modèle provisoire.
+- `scripts/things.gd` : décors, pièges, étoiles, étoiles propulseurs, slimes.
+- `scripts/bosses.gd` : les trois boss.
 - `scripts/main.gd` : chargement des niveaux, commandes, ciel.
 
 Le dossier `.godot/` est le cache de Godot : il est ignoré par git et se recrée tout seul.

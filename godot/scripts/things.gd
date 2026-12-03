@@ -258,8 +258,14 @@ func _add_pad(a: int, b: int, pos: Vector3, dir: Vector3) -> void:
 
 func _star_node(kind: String) -> Node3D:
 	var holder := Node3D.new()
-	var col := Color("ffd84a") if kind == "star" else Color("5dff7a")
-	var emi := Color("b08010") if kind == "star" else Color("14803a")
+	var col := Color("5dff7a")
+	var emi := Color("14803a")
+	if kind == "star":
+		col = Color("ffd84a")
+		emi = Color("b08010")
+	elif kind == "purple":
+		col = Color("c45cff")
+		emi = Color("6a1a9a")
 	var pm := PrismMesh.new()
 	pm.size = Vector3(1.0, 1.0, 0.35)
 	var m1 := _mesh(pm, _m("star_" + kind, col, emi, 0.35, 0.2))
@@ -272,7 +278,7 @@ func _star_node(kind: String) -> Node3D:
 	spin.name = "spin"
 	spin.add_child(m1)
 	spin.add_child(m2)
-	spin.scale = Vector3.ONE * (1.5 if kind == "star" else 0.6)
+	spin.scale = Vector3.ONE * (0.6 if kind == "green" else 1.5)
 	holder.add_child(spin)
 	return holder
 
