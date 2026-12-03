@@ -122,6 +122,7 @@ class FlatBody:
 	var cp := false
 	var data: Dictionary
 	var node: Node3D
+	var obs: Array = []          # round obstacles {p: world pos, l: local pos, r, h}
 
 	func _init(dd: Dictionary) -> void:
 		data = dd
@@ -223,6 +224,8 @@ class SphereBody:
 	var en := 0
 	var data: Dictionary
 	var node: Node3D
+	var obs: Array = []          # round obstacles {p: world pos, r, h}
+	var taken: Array = []        # directions already used on the surface
 
 	func _init(dd: Dictionary) -> void:
 		data = dd

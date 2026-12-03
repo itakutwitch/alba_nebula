@@ -5,14 +5,25 @@ extends Node3D
 
 const LevelScript := preload("res://scripts/level.gd")
 const AlbaScript := preload("res://scripts/alba.gd")
+const ThingsScript := preload("res://scripts/things.gd")
 
 var all: Dictionary
 var ids: Array = []
 var index := 1               # start on the first garden level
 var level   # level.gd node
 var alba    # alba.gd node
+var things   # things.gd node
 var label: Label
 var label_t := 0.0
+var toast: Label
+var toast_t := 0.0
+var fade: ColorRect
+var hearts: Label
+var hearts_t := 0.0
+var lives := 4
+var cp_body = null          # checkpoint world reached in this level
+var busy := 0.0             # a death or a star is being played out
+var after_busy := ""        # "respawn" | "next"
 
 
 func _ready() -> void:
@@ -26,12 +37,34 @@ func _ready() -> void:
 	alba.name = "Alba"
 	add_child(alba)
 	alba.fell_in_void.connect(_on_void)
+	alba.died.connect(_on_died)
+	alba.hurt_taken.connect(func(): hearts_t = 3.0)
 	var cl := CanvasLayer.new()
 	add_child(cl)
+	fade = ColorRect.new()
+	fade.color = Color(0, 0, 0, 0)
+	fade.set_anchors_preset(Control.PRESET_FULL_RECT)
+	fade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	cl.add_child(fade)
 	label = Label.new()
 	label.position = Vector2(24, 18)
 	label.add_theme_font_size_override("font_size", 22)
 	cl.add_child(label)
+	hearts = Label.new()
+	hearts.position = Vector2(24, 56)
+	hearts.add_theme_font_size_override("font_size", 26)
+	hearts.add_theme_color_override("font_color", Color("ff8fb1"))
+	cl.add_child(hearts)
+	toast = Label.new()
+	toast.set_anchors_preset(Control.PRESET_CENTER_TOP)
+	toast.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	toast.position = Vector2(-200, 90)
+	toast.size = Vector2(400, 60)
+	toast.add_theme_font_size_override("font_size", 40)
+	toast.add_theme_color_override("font_color", Color("ffe27a"))
+	toast.add_theme_constant_override("outline_size", 8)
+	toast.add_theme_color_override("font_outline_color", Color(0.1, 0.08, 0.2))
+	cl.add_child(toast)
 	load_level(ids[index])
 
 
@@ -45,12 +78,30 @@ func load_level(id: String) -> void:
 	level.build(all["levels"][id])
 	alba.level = level
 	alba.bodies = level.bodies
+	things = Node3D.new()
+	things.set_script(ThingsScript)
+	level.add_child(things)
+	things.build(level, level.data, all.get("green", {}), true)
+	things.star_taken.connect(_on_star)
+	cp_body = null
+	busy = 0.0
+	fade.color.a = 0.0
 	_spawn()
 	label.text = String(all["levels"][id].get("name", id))
 	label_t = 3.0
 
 
 func _spawn() -> void:
+	alba.hp = 3
+	alba.dead = false
+	alba.controls = true
+	alba.hurt = 0.0
+	alba.flight = null
+	if cp_body != null:
+		var B = level.bodies[cp_body]
+		var la = B.land if B.land != null else [0, 0, 0]
+		alba.place(cp_body, Vector3(la[0], la[1], la[2]))
+		return
 	var sp = level.data.get("spawn")
 	if sp is Dictionary:
 		var at: Array = sp.get("at", [0, 0, 0])
@@ -70,13 +121,59 @@ func _on_void() -> void:
 		alba.vt = Vector3.ZERO
 		alba.vr = 0.0
 		alba.grounded = true
-	else:
-		_spawn()
+	elif not alba.dead:
+		_on_died("void")
+
+
+func _on_died(_cause: String) -> void:
+	alba.dead = true
+	alba.controls = false
+	if busy <= 0.0:
+		busy = 2.2
+		after_busy = "respawn"
+
+
+func _on_star(kind: String) -> void:
+	alba.controls = false
+	alba.vt = Vector3.ZERO
+	toast.text = "Étoile obtenue !"
+	toast_t = 2.4
+	busy = 3.2
+	after_busy = "next"
 
 
 func _physics_process(delta: float) -> void:
 	level.tick(delta)
-	alba.step(delta)
+	if busy > 0.0 and after_busy == "next":
+		alba._animate(delta, 0.0)       # Alba rises away with her star
+	else:
+		alba.step(delta)
+	things.tick(delta, alba)
+	# checkpoints: reaching a checkpoint world
+	if level.data.get("cps", false) and alba.grounded and not alba.dead:
+		var B = level.bodies[alba.planet]
+		if B.flat and B.cp:
+			cp_body = alba.planet
+	if busy > 0.0:
+		busy -= delta
+		if after_busy == "respawn":
+			fade.color.a = clampf((2.2 - busy) / 0.6, 0.0, 1.0) if busy > 0.6 else clampf(busy / 0.6, 0.0, 1.0)
+			if busy <= 0.6 and alba.dead:
+				if lives <= 1:
+					lives = 4
+					cp_body = null
+				else:
+					lives -= 1
+				_spawn()
+				hearts_t = 3.0
+		elif after_busy == "next":
+			alba.pos += alba.up * delta * clampf(3.2 - busy - 1.6, 0.0, 9.0) * 8.0
+			fade.color.a = clampf((1.2 - busy) / 0.6, 0.0, 1.0)
+			if busy <= 0.0:
+				index = (index + 1) % ids.size()
+				load_level(ids[index])
+		if busy <= 0.0:
+			fade.color.a = 0.0
 
 
 func _process(delta: float) -> void:
@@ -84,6 +181,11 @@ func _process(delta: float) -> void:
 	if label_t > 0.0:
 		label_t -= delta
 		label.modulate.a = clampf(label_t, 0.0, 1.0)
+	toast_t -= delta
+	toast.modulate.a = clampf(toast_t * 2.0, 0.0, 1.0)
+	hearts_t -= delta
+	hearts.text = "♥".repeat(alba.hp) + "♡".repeat(3 - alba.hp) + "   × " + str(lives)
+	hearts.modulate.a = clampf(hearts_t, 0.0, 1.0)
 
 
 func _unhandled_input(event: InputEvent) -> void:

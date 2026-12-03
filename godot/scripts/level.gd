@@ -45,7 +45,6 @@ func build(d: Dictionary) -> void:
 			var sb = Bodies.SphereBody.new(pd)
 			bodies.append(sb)
 			_build_sphere(sb)
-	_build_star_marker()
 
 
 func _theme_cols(k: String) -> Array:
@@ -148,27 +147,6 @@ func _build_sphere(sb) -> void:
 	sb.node = m
 
 
-func _build_star_marker() -> void:
-	var st = data.get("star", null)
-	if not (st is Dictionary):
-		return
-	var pl = bodies[int(st.get("on", 0))]
-	var at: Array = st.get("at", [0, 0, 0])
-	var p := Vector3(at[0], at[1], at[2])
-	var star := MeshInstance3D.new()
-	var pm := PrismMesh.new()
-	pm.size = Vector3(0.9, 0.9, 0.3)
-	var mat := StandardMaterial3D.new()
-	mat.albedo_color = Color(1, 0.85, 0.2)
-	mat.emission_enabled = true
-	mat.emission = Color(1, 0.75, 0.1)
-	pm.material = mat
-	star.mesh = pm
-	star.name = "Star"
-	add_child(star)
-	star.global_position = pl.to_w(p + Vector3(0, 1.2, 0)) if pl.flat else p
-
-
 func tick(dt: float) -> void:
 	flat_t += dt
 	for b in bodies:
@@ -178,6 +156,3 @@ func tick(dt: float) -> void:
 				bar.a += bar.sp * dt
 				if bar.node:
 					bar.node.rotation.y = bar.a
-	var star = get_node_or_null("Star")
-	if star:
-		star.rotate_y(dt * 2.0)

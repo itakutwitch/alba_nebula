@@ -13,6 +13,7 @@ const HEAD := 1.45      # head height (ceilings)
 
 signal fell_in_void
 signal hurt_taken
+signal died(cause: String)
 
 var level                 # the level node (holds `bodies` and `flat_t`)
 var bodies: Array = []
@@ -58,6 +59,10 @@ var step_off := 0.0
 var walk := 0.0
 var last_safe := {}
 var controls := true
+var hp := 3
+var cool := 0.0
+var flight = null          # flying between worlds on a launch star
+var dead := false
 
 # --- visuals
 var model: Node3D          # turned toward `facing`
@@ -138,6 +143,42 @@ func _land() -> void:
 	air_spun = false
 
 
+## Hit by a slime, a bar or spikes: knocked back, loses a heart.
+func hit(away: Vector3) -> void:
+	if hurt > 0.0 or dead:
+		return
+	take_hit(away)
+	hp = maxi(0, hp - 1)
+	if hp <= 0:
+		dead = true
+		vr = 10.0
+		vt = Vector3.ZERO
+		died.emit("hp")
+
+
+func launch(all_bodies: Array, to: int) -> void:
+	var B = all_bodies[to]
+	var A = all_bodies[planet]
+	var p0 := pos
+	var land_dir: Vector3 = B.up if B.flat else (A.c - B.c).normalized()
+	var p2: Vector3
+	if B.flat:
+		var la = B.land if B.land != null else [0, 0, 0]
+		p2 = B.to_w(Vector3(la[0], la[1], la[2]))
+	else:
+		p2 = B.c + land_dir * B.r * 0.992
+	var line := p2 - p0
+	var L := line.length()
+	var perp := tangent(Vector3.UP, line.normalized())
+	var p1 := (p0 + p2) * 0.5 + perp * L * 0.3
+	flight = {"p0": p0, "p1": p1, "p2": p2, "t": 0.0, "dur": 1.3 + L * 0.025, "qa": Quaternion(Vector3.UP, up), "qb": Quaternion(Vector3.UP, land_dir), "to": to}
+	vt = Vector3.ZERO
+	vr = 0.0
+	grounded = false
+	ledge = null
+	pound = null
+
+
 func take_hit(away: Vector3) -> void:
 	if hurt > 0.0:
 		return
@@ -184,6 +225,30 @@ func step(dt: float) -> void:
 		pound_hit -= dt
 	if ledge_cd > 0.0:
 		ledge_cd -= dt
+	cool -= dt
+
+	# flying between worlds on a launch star
+	if flight != null:
+		var fl: Dictionary = flight
+		fl.t = minf(1.0, fl.t + dt / fl.dur)
+		var u: float = fl.t
+		var e := 2.0 * u * u if u < 0.5 else 1.0 - 2.0 * (1.0 - u) * (1.0 - u)
+		var a := 1.0 - e
+		pos = fl.p0 * (a * a) + fl.p1 * (2.0 * a * e) + fl.p2 * (e * e)
+		var qa: Quaternion = fl.qa
+		change_up((qa.slerp(fl.qb, u * u * (3.0 - 2.0 * u)) * Vector3.UP).normalized())
+		spin_t = 0.3
+		if fl.t >= 1.0:
+			flight = null
+			planet = fl.to
+			grounded = true
+			cool = 0.8
+			spin_t = 0.0
+			var pl0 = bodies[planet]
+			if pl0.flat:
+				last_safe = {"pi": planet, "pos": pos, "up": pl0.up}
+		_animate(dt, 0.0)
+		return
 
 	# right stick turns the camera
 	var rx := Input.get_joy_axis(0, JOY_AXIS_RIGHT_X)
@@ -359,6 +424,27 @@ func step(dt: float) -> void:
 		if vt.length_squared() > 1e-8:
 			vt = vt.normalized() * mag
 		var gr: float = pl.r * 0.992
+		var hgt := d - gr
+		for o in pl.obs:
+			if hgt > o.h or o.p.distance_to(pos) > o.r + 0.3 + o.h + 0.5:
+				continue
+			var dv: Vector3 = pos - o.p
+			dv -= up * dv.dot(up)
+			var l := dv.length()
+			var mn: float = o.r + 0.3
+			if l < mn:
+				if l < 1e-4:
+					dv = -tangent(facing, up)
+				else:
+					dv /= l
+				pos += dv * (mn - l)
+				pos = pl.c + (pos - pl.c).normalized() * d
+				var into := vt.dot(dv)
+				if into < 0.0:
+					vt -= dv * into
+					var side := dv.cross(up)
+					vt -= side * (into * 0.9 * (-1.0 if side.dot(want) < 0.0 else 1.0))
+		change_up((pos - pl.c).normalized())
 		if d <= gr or (vr <= 0.0 and d <= gr + 0.15):
 			pos = pl.c + up * gr
 			_land()
@@ -416,6 +502,29 @@ func _flat_phys(pl, prev: Vector3, dt: float, want: Vector3, ctl: bool) -> void:
 
 	var lp: Vector3 = pl.to_l(pos)
 	var pp: Vector3 = pl.to_l(prev)
+	# round obstacles (trees, rocks, crystals...): push out and slide around
+	for o in pl.obs:
+		var ol: Vector3 = o.l
+		if lp.y > ol.y + o.h or lp.y + 1.4 < ol.y:
+			continue
+		var dx: float = lp.x - ol.x
+		var dz: float = lp.z - ol.z
+		var l := Vector2(dx, dz).length()
+		var mn: float = o.r + 0.3
+		if l < mn:
+			var nx := 1.0
+			var nz := 0.0
+			if l > 1e-4:
+				nx = dx / l
+				nz = dz / l
+			lp.x += nx * (mn - l)
+			lp.z += nz * (mn - l)
+			var n: Vector3 = pl.basis * Vector3(nx, 0, nz)
+			var into := vt.dot(n)
+			if into < 0.0:
+				vt -= n * into
+				var side := n.cross(up)
+				vt -= side * (into * 0.9 * (-1.0 if side.dot(want) < 0.0 else 1.0))
 	# walls and ceilings
 	for s in pl.shapes:
 		var top: float = s.s_top()
@@ -506,7 +615,7 @@ func _flat_phys(pl, prev: Vector3, dt: float, want: Vector3, ctl: bool) -> void:
 				var pl2 := Vector2(px, pz).length()
 				if pl2 < 1e-6:
 					pl2 = 1.0
-				take_hit((pl.basis * Vector3(kx / kl + px / pl2 * 0.6, 0, kz / kl + pz / pl2 * 0.6)).normalized())
+				hit((pl.basis * Vector3(kx / kl + px / pl2 * 0.6, 0, kz / kl + pz / pl2 * 0.6)).normalized())
 				break
 
 	# falling into the void
