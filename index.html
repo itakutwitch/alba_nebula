@@ -97,6 +97,7 @@ button:active{transform:translateY(3px);box-shadow:0 2px 0 #c99400}
 #stick{position:fixed;left:max(24px,env(safe-area-inset-left,0px));bottom:calc(28px + env(safe-area-inset-bottom,0px));width:130px;height:130px;border-radius:50%;background:rgba(255,255,255,.1);border:2px solid rgba(255,255,255,.25);touch-action:none}
 #knob{position:absolute;left:40px;top:40px;width:50px;height:50px;border-radius:50%;background:rgba(255,255,255,.55)}
 #jump{position:fixed;right:max(24px,env(safe-area-inset-right,0px));bottom:calc(40px + env(safe-area-inset-bottom,0px));width:96px;height:96px;border-radius:50%;padding:0;font-size:18px;touch-action:none}
+#camc{position:fixed;right:max(140px,env(safe-area-inset-right,0px));bottom:calc(130px + env(safe-area-inset-bottom,0px));width:52px;height:52px;border-radius:50%;padding:0;font-size:20px;touch-action:none;background:#e8e0ff;box-shadow:0 4px 0 #9a8ac8}
 #crouch{position:fixed;right:max(130px,env(safe-area-inset-right,0px));bottom:calc(40px + env(safe-area-inset-bottom,0px));width:72px;height:72px;border-radius:50%;padding:0;font-size:13px;touch-action:none;background:#9fd8ff;box-shadow:0 5px 0 #4a9ccc;color:#06233a}
 #spin{position:fixed;right:max(36px,env(safe-area-inset-right,0px));bottom:calc(150px + env(safe-area-inset-bottom,0px));width:72px;height:72px;border-radius:50%;padding:0;font-size:16px;touch-action:none;background:#ff8fb1;box-shadow:0 5px 0 #c9577a;color:#3a0a1a}
 #bossbar{position:fixed;top:calc(18px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);background:var(--panel);border:1px solid rgba(255,255,255,.18);border-radius:999px;padding:8px 18px 5px;display:flex;gap:12px;align-items:center;font:800 18px/1 'Baloo 2',sans-serif;pointer-events:none}
@@ -135,7 +136,7 @@ body.cine .hud,body.cine .hint,body.cine .touch,body.cine .toast{opacity:0!impor
 <div id="whiteout"></div>
 <div id="thanks" hidden><h1>Merci d'avoir joué</h1><button id="thanksbtn">Écran titre</button></div>
 <div id="black"><div id="lifecard"><span class="lname">Alba</span><span id="lifeN">× 4</span><p id="lifemsg"></p></div></div>
-<div class="touch"><div id="stick"><div id="knob"></div></div><button id="jump">Saut</button><button id="spin">Tourne</button><button id="crouch">Accroupi</button></div>
+<div class="touch"><div id="stick"><div id="knob"></div></div><button id="jump">Saut</button><button id="spin">Tourne</button><button id="crouch">Accroupi</button><button id="camc" aria-label="Recentrer la caméra">🎥</button></div>
 
 <div class="padtag" id="padtag" hidden>🎮 Manette détectée</div>
 <div class="over" id="intro">
@@ -198,7 +199,7 @@ renderer.setPixelRatio(Math.min(devicePixelRatio,2));
 const scene=new THREE.Scene();
 scene.background=new THREE.Color(0x0b1030);
 scene.fog=new THREE.Fog(0x0b1030,70,170);
-const camera=new THREE.PerspectiveCamera(60,1,.1,500);
+const camera=new THREE.PerspectiveCamera(60,1,.1,1000);
 function resize(){renderer.setSize(innerWidth,innerHeight,false);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();}
 addEventListener('resize',resize);resize();
 scene.add(new THREE.HemisphereLight(0xcfe2ff,0x40306a,.8));
@@ -231,7 +232,8 @@ const LEVELS={
    {flat:true,name:'Le Champ de fleurs',theme:'prairie',c:[0,0,0],shapes:[D(0,0,42,0,{h:4})],deco:[['tree',-14,8,0],['tree',-18,-4,0],['tree',15,10,0],['tree',19,-2,0],['tree',-9,30,0],['tree',11,31,0],['rock',6,-6,0],['rock',-7,14,0]]}]},
  hub:{name:'Vaisseau mère',seed:5,hub:true,music:'valse',spawn:new V(0,0,-6),planets:[
    // flat deck: big round deck, a footbridge, and a lookout platform at the prow (drawn by buildShip)
-   {name:'Pont',flat:true,noMesh:true,c:[0,0,0],shapes:[...Array.from({length:11},(_,i)=>B(0,-8.6-i*.8,4.4,.8,.3*(i+1),{h:.3*(i+1)})),B(0,-24,11,14,3.6,{h:6.6}),B(0,-24.5,9,13,-2.9,{h:3}),D(0,-38,6.5,3.6,{h:4}),D(0,0,16,0),B(0,20,4.4,10.5,0,{h:.6}),D(0,28.5,5,0,{h:1}),B(-18.5,6,9,3.6,0,{h:.6}),B(18.5,6,9,3.6,0,{h:.6}),D(-28.5,6,6.5,0,{h:1}),D(28.5,6,6.5,0,{h:1})]}],links:[]}
+   {name:'Pont',flat:true,noMesh:true,c:[0,0,0],shapes:[...Array.from({length:11},(_,i)=>B(0,-8.6-i*.8,4.4,.8,.3*(i+1),{h:.3*(i+1)})),B(0,-24,11,14,3.6,{h:6.6}),B(0,-24.5,9,13,-2.9,{h:3}),D(0,-38,6.5,3.6,{h:4}),D(0,0,16,0),B(0,20,4.4,10.5,0,{h:.6}),D(0,28.5,5,0,{h:1}),B(-18.5,6,9,3.6,0,{h:.6}),B(18.5,6,9,3.6,0,{h:.6}),D(-28.5,6,6.5,0,{h:1}),D(28.5,6,6.5,0,{h:1}),D(6.0,-8.3,.8,1.1,{h:.35}),D(3.23,-9.9,.8,2.2,{h:.35}),D(3.23,-13.1,.8,3.3,{h:.35}),D(6.0,-14.7,.8,4.4,{h:.35}),D(8.77,-13.1,.8,5.5,{h:.35}),D(8.77,-9.9,.8,6.6,{h:.35}),D(6,-11.5,1.6,7.7,{h:.4}),D(-9,10,1,.35,{h:.35,bounce:20}),D(-10,18.5,3.4,6.5,{h:1.4}),D(9,10,1.5,.6,{h:.6})],
+     deco:[['tree',-11.6,19.6,6.5],['tree',-8.2,20.8,6.5],['fleur',-10.4,16.4,6.5],['fleur',-12.2,17.6,6.5],['fleur',-8,17.4,6.5],['fleur',4.4,12.2,0],['fleur',-4.4,12.2,0],['fleur',12.4,-1,0],['fleur',-12.6,-6.4,0],['fleur',7.4,12.6,0]]}],links:[]}
 };
 // spherical planets that the missions place in space
 const PL={
@@ -249,7 +251,7 @@ const PL={
 // galaxies: each one is reached through a dome on the mothership and holds 3 missions (one star each, its own course)
 //  bodies: flat courses {flat,...} and planets {pl,c,en}; links: [from,to,padLocalPos]; star: {on,at} (flat) or {on,h} (planet)
 const GAL={
- jardin:{name:'Galaxie du Jardin',short:'Jardin',music:'epique',col:0x7dff9a,emi:0x1d8a40,need:0,missions:[
+ jardin:{name:'Galaxie du Jardin',short:'Jardin',vista:[[0,0,0],[-.5,.22,.87],[.5,-.15,.87]],music:'epique',col:0x7dff9a,emi:0x1d8a40,need:0,missions:[
    {name:'Le sentier des nuages',desc:"Des îles flottantes au-dessus du vide jusqu'à la planète Dune.",seed:31,
     spawn:{on:0,at:[1.2,0,-1.5]},home:{on:0,at:[-2.2,0,-.8]},star:{on:1,h:2.9,clear:true},links:[],
     bodies:[
@@ -271,7 +273,7 @@ const GAL={
       shapes:[D(4.5,12.5,2.6,0,{h:0.8}),D(1.5,17,1.5,0,{h:0.8}),D(-2,21,2.2,0,{h:0.8}),B(-1,26,2.4,2.4,0,{h:0.6,move:{ax:'x',amp:2.5,per:3.6}}),D(3,30.5,2.6,0,{h:0.8}),D(5.5,35,2,0,{h:0.8})],bars:[{x:-2,y:0.55,z:21,len:1.8,sp:1.7}],walk:[{s:4,a:[1.2, 30.5],b:[4.8, 30.5],sp:1.2}],deco:[['crystal',5.4,13.6,0],['crystal',-2.8,21.8,0]]},
      {flat:true,name:'Arène du Slime',theme:'jardin',c:[0,-4,82],land:[0,0,-8],shapes:[D(0,0,11,0,{h:2.5})],
       deco:[['tree',-8.2,6.6,0],['tree',8.4,6,0],['tree',-7.6,-7.2,0],['tree',7.8,-7,0],['rock',0,10,0],['rock',-10,0,0],['rock',10,.5,0]]}]}]},
- givre:{name:'Galaxie du Givre',short:'Givre',music:'douce',col:0x9fd8ff,emi:0x2a70a8,need:1,missions:[
+ givre:{name:'Galaxie du Givre',short:'Givre',vista:[[0,0,0],[-.5,.22,.87],[.5,-.15,.87]],music:'douce',col:0x9fd8ff,emi:0x2a70a8,need:1,missions:[
    {name:'Le pic de cristal',desc:'Glace, plateforme mobile et pont glissant, puis la planète Givre.',seed:41,
     spawn:{on:0,at:[1.2,0,-1.5]},home:{on:0,at:[-2.2,0,-.8]},star:{on:1,h:4.6},links:[],
     bodies:[
@@ -290,7 +292,7 @@ const GAL={
      {flat:true,name:'La forge',theme:'braise',c:[0,0,0],lava:-9,
       shapes:[D(0,0,5,0),D(-4,3.5,3,0),B(4,8,2.6,2.6,0,{h:0.6,move:{ax:'z',amp:2,per:3}}),B(7,14,2.6,2.6,0,{h:0.6,move:{ax:'x',amp:3,per:3,ph:Math.PI}}),D(3,21,5,1,{h:1.6}),D(-2,24,3,1,{h:1.6}),D(-5,29,2.6,1,{h:1.6}),D(-4,32.5,0.75,1,{h:0.8}),D(-2.8,34,0.75,1,{h:0.8}),D(-1.4,35.4,0.75,1,{h:0.8}),D(0,36.8,0.75,1,{h:0.8}),D(2,40,1.6,3,{h:0.5,move:{ax:'y',amp:2,per:4}}),D(-1,45,3,5,{h:2}),D(-4,50,2.8,8,{h:4})],bars:[{x:-5,y:1.55,z:29,len:2.3,sp:2.6},{x:-1,y:5.55,z:45,len:2.3,sp:-2.2}],walk:[{s:4,a:[0, 19.6],b:[6, 19.6],sp:1.5},{s:4,a:[6, 22.4],b:[0, 22.4],sp:1.5}],deco:[['rock',2.6,-2.6,0],['rock',6.6,23,1],['rock',-2.2,46.4,5]]},
      {pl:'terrier',c:[0,30,104],en:0}]}]},
- fort:{name:'La Forteresse',short:'Forteresse',music:'fort',col:0xd06aff,emi:0x4a1060,need:0,missions:[
+ fort:{name:'La Forteresse',short:'Forteresse',vista:[[0,0,0],[-.5,.22,.87],[.5,-.15,.87]],music:'fort',col:0xd06aff,emi:0x4a1060,need:0,missions:[
    {name:'Les remparts',desc:"Longe les remparts hérissés de pièges jusqu'au donjon flottant.",seed:51,
     spawn:{on:0,at:[1.2,0,-1.5]},home:{on:0,at:[-2.2,0,-.8]},star:{on:1,h:2.6},links:[[0,1,[3.5,3,61.5]]],
     bodies:[
@@ -331,9 +333,32 @@ const GAL={
      {flat:true,name:'Le Sommet des Étoiles',theme:'cosmos',c:[2,58.5,149],land:[0,0,0],cp:true,
       shapes:[D(0,0,2.5,0,{h:1.2}),D(3,4,0.9,1.8,{h:.8}),D(0.5,7.5,0.8,3.6,{h:.8}),D(-3,6,0.8,5.4,{h:.8}),D(-5,2.5,1,7.2,{h:.5,move:{ax:'y',amp:1.2,per:3}}),D(-2,-1,0.9,9.6,{h:.8}),D(2,-2.5,0.9,11.4,{h:.8}),D(5,1,1.2,14.4,{h:1.2}),B(4,5.5,2,2,14.4,{h:.6,move:{ax:'x',amp:2.5,per:3.2}}),D(0,9,0.9,16.2,{h:.8}),D(-3.5,9.5,1.6,19.6,{h:1.2}),D(-.5,5.5,3,22,{h:1.2})],bars:[{x:-3.5,y:20.15,z:9.5,len:1.6,sp:2}],deco:[['orb',-1.6,-1.4,0],['halo',-.5,5.5,22],['gravel',-2.6,8.2,22],['gravel',-1.9,7.2,22],['gravel',-1.3,6.4,22],['fleur',1.6,7.2,22],['fleur',1.4,3.6,22],['fleur',-2.6,4.2,22],['fleur',-.4,2.8,22],['fleur',-3,6.4,22],['fleur',.6,8.2,22],['orb',1.8,5.2,22]]}]}]}};
 const GALAXIES=Object.keys(GAL);
-function missionLevel(id){const [g,i]=id.split(':'),G=GAL[g],M=G.missions[+i];
-  return {cps:M.cps,name:M.name,galaxy:g,mission:+i,seed:M.seed,music:G.music,home:M.home,spawn:M.spawn,links:M.links,star:M.star,boss:M.boss,
-    planets:M.bodies.map(b=>b.flat?b:Object.assign({},PL[b.pl],{key:b.pl,c:b.c,range:b.range||PL[b.pl].range,en:b.en||0}))};}
+// ---- extra opening stretch for each level (added in front of the first island, along -z): longer levels, harder further in the adventure
+//      walk entries use indices local to the added shapes
+const mvx=(amp,per,ph=0)=>({h:.6,move:{ax:'x',amp,per,ph}}),mvz=(amp,per,ph=0)=>({h:.6,move:{ax:'z',amp,per,ph}}),mvy=(amp,per,ph=0)=>({h:.5,move:{ax:'y',amp,per,ph}});
+const PRE={
+  'jardin:0':{spawn:[0,0,-58],shapes:[D(0,-58,4.5,0),D(4,-50,2.2,.6),D(7,-44,2.4,1.2),D(4,-35,5,1.6,{h:2}),D(6,-33,2.2,2.2),D(6,-33,1.1,2.8),B(-1,-26,2.6,2.6,1.6,mvx(2,4)),D(-3.5,-18,3.4,1.6,{h:2}),D(-1.5,-10.5,2,.8)],
+    walk:[[3,[1,-37],[6,-37],1.1]],deco:[['tree',-2.4,-60,0],['tree',2.6,-61,0],['rock',3,-56,0],['tree',1.8,-31.6,1.6],['tree',7.4,-36.6,1.6],['rock',-5.6,-17,1.6],['tree',-2,-20.6,1.6]]},
+  'jardin:1':{spawn:[0,0,-60],shapes:[D(0,-60,4,0),D(-4.5,-52,2,.8),D(-8,-46,1.6,1.8),D(-6,-40,1.6,2.8),D(0,-33,4.5,3.2,{h:2}),D(5,-25,1.4,2.2,mvy(1,3.6)),D(4,-18,2.4,1.2),D(0,-10.5,2,.6)],
+    bars:[[0,3.75,-33,3.6,1.6]],walk:[[4,[-3,-30.5],[3,-30.5],1]],deco:[['tree',-2.6,-61.4,0],['tree',2.4,-62,0],['rock',2.8,-58,0],['tree',2.8,-35.4,3.2],['tree',5.4,-19,1.2]]},
+  'jardin:2':{spawn:[0,0,-62],shapes:[D(0,-62,4,0),B(0,-53,3,4,0,{h:.8}),B(0,-43,6,8,0,{h:1}),B(-3,-34,2.4,2.4,.8,mvx(2.5,3.6)),B(2,-27,2.4,2.4,1.6,mvx(2.5,3.6,1.8)),D(0,-19,3,2.2,{h:2}),D(-2,-11,1.8,1.2)],
+    bars:[[0,2.75,-19,2.6,2]],spikes:[[0,-44.5,6,1.2,2.4,0]],deco:[['tree',-2.4,-63.4,0],['tree',2.6,-63,0],['rock',2.4,-40.4,0],['tree',-2.4,-40.6,0]]},
+  'givre:0':{spawn:[0,0,-64],shapes:[D(0,-64,4,0),D(5,-56,2.8,.5,{ice:1}),D(11,-47,1.3,1.6),D(6,-41,1.3,2.6),D(0,-32,4.5,2.6,{ice:1,h:2}),B(-5,-23.5,2.2,2.2,2.2,mvz(1.6,3.2)),D(-4,-15.5,2.4,1.4),D(-1,-9,1.6,.6)],
+    walk:[[4,[-3,-31],[3,-31],1.2]],deco:[['crystal',-2.4,-65.4,0],['crystal',2.6,-62.4,0],['crystal',-2.4,-33.6,2.6],['crystal',2.8,-30,2.6],['crystal',-5.4,-15,1.4]]},
+  'givre:1':{spawn:[0,0,-66],shapes:[D(0,-66,4,0),D(-4,-58,2,1.2),D(-7,-51,1.5,3.2),D(-3,-45,1.5,5.2),B(3,-37,7,6,5.4,{ice:1,h:2}),D(5,-29.5,1.4,4.8),D(1.5,-21,1.3,3.8),D(-2,-16,2,2.6),D(-1,-10,1.6,1.2)],
+    bars:[[3,5.95,-37,2.8,1.8]],deco:[['crystal',-2.4,-67.6,0],['crystal',2.8,-64,0],['crystal',5.6,-39,5.4],['crystal',-2.4,-15.4,2.6]]},
+  'givre:2':{spawn:[0,0,-66],shapes:[D(0,-66,4,0),B(0,-57,3,6,0,{h:1}),D(4,-48,2.2,.6),D(8,-41,1.4,1.6,{ice:1}),B(4,-34,2.4,2.4,1.6,mvx(2.5,3.4)),D(-2,-27,3,2.2,{h:2}),D(-6,-17.5,1.4,3.4),D(-1.5,-11,2,1.6)],
+    bars:[[-2,2.75,-27,2.6,2.2]],spikes:[[0,-57,3,1.4,2.6,0]],deco:[['crystal',-2.4,-67.4,0],['crystal',2.6,-64,0],['crystal',5.4,-47,.6],['crystal',-3.6,-25.4,2.2]]},
+  'fort:0':{spawn:[0,0,-68],shapes:[D(0,-68,4,0),B(0,-58,2,8,0,{h:1}),D(0,-42.5,1.8,0),B(0,-34.5,4,8,4.2,{h:5}),D(4.5,-25,.9,3.6),D(0,-19.5,.9,3),D(-3.5,-13.5,1.2,2.4,mvy(1.2,3)),D(-1,-9,1.4,1)],
+    bars:[[0,4.75,-34.5,1.8,2.4]],spikes:[[0,-60,2,1.2,2.2,0],[0,-56,2,1.2,2.2,1.1]],deco:[['torch',-2.6,-68,0],['torch',2.6,-68,0],['torch',1.6,-31.4,4.2]]},
+  'fort:1':{spawn:[0,0,-70],shapes:[D(0,-70,4,0),B(0,-59,6,10,0,{h:1}),D(2,-41.5,2,0),D(5.5,-34,.9,1.4),D(3,-29,.9,2.8),D(-1.5,-25.5,.9,4.2),B(-3.5,-18.5,3,5,4.2,{h:1}),B(1.5,-11.5,2,2,3,mvx(3,3)),D(-2.5,-7.5,1.2,1.5)],
+    bars:[[-3.5,4.75,-18.5,1.4,2.6]],spikes:[[-1.5,-61.5,3,1.2,2.4,0],[1.5,-58.5,3,1.2,2.4,1.2],[-1.5,-55.5,3,1.2,2.4,.6]],walk:[[1,[-2.4,-63.5],[2.4,-63.5],1.4]],deco:[['torch',-2.6,-70,0],['torch',2.6,-70,0]]}};
+function withPre(id,M,b0){const X=PRE[id];if(!X)return b0;const n=b0.shapes.length;
+  return Object.assign({},b0,{shapes:b0.shapes.concat(X.shapes),bars:(b0.bars||[]).concat((X.bars||[]).map(([x,y,z,len,sp])=>({x,y,z,len,sp}))),
+    walk:(b0.walk||[]).concat((X.walk||[]).map(([i,a,b,sp])=>({s:n+i,a,b,sp}))),spikes:(b0.spikes||[]).concat(X.spikes||[]),deco:(b0.deco||[]).concat(X.deco||[])});}
+function missionLevel(id){const [g,i]=id.split(':'),G=GAL[g],M=G.missions[+i],X=PRE[id];
+  return {cps:M.cps,name:M.name,galaxy:g,mission:+i,seed:M.seed,music:G.music,home:X?{on:0,at:[-2.4,0,X.spawn[2]+1.2]}:M.home,spawn:X?{on:0,at:X.spawn}:M.spawn,links:M.links,star:M.star,boss:M.boss,
+    planets:M.bodies.map((b,k)=>b.flat?(k===0?withPre(id,M,b):b):Object.assign({},PL[b.pl],{key:b.pl,c:b.c,range:b.range||PL[b.pl].range,en:b.en||0}))};}
 // three save files
 const SLOTS_KEY='alba-nebula-slots-v2';let slots=[null,null,null],slot=0,save={got:{},time:0};
 try{const v=JSON.parse(localStorage.getItem(SLOTS_KEY));if(Array.isArray(v))slots=[0,1,2].map(i=>v[i]&&v[i].got?v[i]:null);}catch(e){}
@@ -469,7 +494,7 @@ function tickSpikes(dt){P.forEach((pl,pi)=>{if(!pl.spikes||!pl.spikes.length)ret
   for(const sp of pl.spikes){const u=((flatT/sp.per)+sp.ph)%1;let lv;
     if(u<.55)lv=-.6;else if(u<.7)lv=-.44+Math.sin(flatT*40)*.015;else if(u<.73)lv=-.44+.44*(u-.7)/.03;else if(u<.9)lv=0;else lv=-.6*(u-.9)/.1;
     const near=st.planet===pi&&Math.abs(lp.x-sp.x)<12&&Math.abs(lp.z-sp.z)<12;
-    const ph=u<.55?0:u<.7?1:u<.9?2:3;if(ph!==sp.ph0){if(near&&ph===1)beep(180,220,.25,'triangle',.03);if(near&&ph===2)beep(1500,2600,.12,'square',.04);sp.ph0=ph;}
+    const ph=u<.55?0:u<.7?1:u<.9?2:3;if(ph!==sp.ph0){if(near&&ph===1)grind();if(near&&ph===2)clang();sp.ph0=ph;}
     sp.lv=lv;sp.grp.position.y=sp.top+lv-.0;
     if(lv>-.15&&st.planet===pi&&!st.die&&Math.abs(lp.x-sp.x)<sp.w/2+.15&&Math.abs(lp.z-sp.z)<sp.d/2+.15&&lp.y<sp.top+.75&&lp.y>sp.top-.4)hurt(st.facing.clone().negate());}});}
 function upAt(p,pos){return p.flat?p.up.clone():pos.clone().sub(p.c).normalize();}
@@ -516,8 +541,15 @@ function buildFlat(pl,d){
     for(let i=0;i<Math.max(1,Math.round(w/.55));i++)for(let j=0;j<Math.max(1,Math.round(dd/.55));j++){const nx=Math.max(1,Math.round(w/.55)),nz=Math.max(1,Math.round(dd/.55));
       const c=new THREE.Mesh(new THREE.ConeGeometry(.12,.55,6),sm);c.position.set(-w/2+(i+.5)*w/nx,.27,-dd/2+(j+.5)*dd/nz);grp.add(c);}
     grp.position.y=top-.6;pl.spikes.push({x,z,w,d:dd,top,per,ph,grp,lv:-.6,ph0:-1});});
-  if(d.lava!==undefined){const lv=new THREE.Mesh(new THREE.PlaneGeometry(60,110),new THREE.MeshBasicMaterial({color:0xff5a1f,transparent:true,opacity:.5,depthWrite:false}));lv.rotation.x=-Math.PI/2;lv.position.set(0,d.lava,26);g.add(lv);
-    const lv2=lv.clone();lv2.material=new THREE.MeshBasicMaterial({color:0xffb04a,transparent:true,opacity:.25,depthWrite:false});lv2.position.y=d.lava+.6;lv2.scale.setScalar(.6);g.add(lv2);}
+  if(d.lava!==undefined){// far below the forge: a huge, slowly turning sun with soft layered glows
+    const R=48,C=new V(14,d.lava-78,46),geo=new THREE.IcosahedronGeometry(R,4),n=geo.attributes.position.count,col=[],cc=new THREE.Color();
+    for(let i=0;i<n;i+=3){cc.setHSL(.07+rnd()*.06,1,.55+rnd()*.12);for(let q=0;q<3;q++)col.push(cc.r,cc.g,cc.b);}
+    geo.setAttribute('color',new THREE.Float32BufferAttribute(col,3));
+    const sun=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({vertexColors:true,fog:false}));sun.position.copy(C);world.add(sun);spinners.push([sun,.03]);
+    {const cv=document.createElement('canvas');cv.width=cv.height=256;const x=cv.getContext('2d'),g=x.createRadialGradient(128,128,0,128,128,128);
+     g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.6,'rgba(255,255,255,.85)');g.addColorStop(.68,'rgba(255,255,255,.5)');g.addColorStop(.82,'rgba(255,255,255,.18)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,256,256);
+     const tex=new THREE.CanvasTexture(cv);[[3.2,.9,0xffc45a],[5.2,.45,0xff8a3a]].forEach(([k,o,c])=>{const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,color:c,transparent:true,opacity:o,depthWrite:false,fog:false,blending:THREE.AdditiveBlending}));sp.scale.set(R*k,R*k,1);sp.position.copy(C);sp.renderOrder=-1;world.add(sp);});}
+    const warm=new THREE.DirectionalLight(0xffb070,.35);warm.position.copy(C).negate();warm.position.set(-C.x,-1,-C.z).multiplyScalar(-1);warm.position.copy(C);warm.target.position.set(0,0,30);world.add(warm,warm.target);}
 }
 // physics on a flat body, all in its local frame: walls, ceilings, ground, moving platforms, rotating bars
 function flatPhys(pl,prevP,dt,want,ctl){
@@ -539,7 +571,8 @@ function flatPhys(pl,prevP,dt,want,ctl){
     if(lp.y<=t+snap+1e-4&&(pp.y>=t-.06-(s.move?Math.abs(s.dOff.y)+.05:0)||(st.grounded&&t-lp.y<=.36))&&t>gTop){gTop=t;gS=s;}}
   let hgt=lp.y;
   if(gS&&(st.vr<=0||lp.y<gTop)){const rise=gTop-lp.y;if(st.grounded&&rise>.02&&rise<.45)st.stepOff=Math.min(.6,(st.stepOff||0)+rise);else if(st.grounded&&rise<-.02&&rise>-.45)st.stepOff=Math.max(-.6,(st.stepOff||0)+rise);lp.y=gTop;hgt=0;st.pos.copy(toW(pl,lp));land();st.gS=gS;
-    if(!gS.move)st.lastSafe={pi:P.indexOf(pl),pos:st.pos.clone(),up:pl.up.clone()};}
+    if(gS.bounce){st.vr=gS.bounce;st.grounded=false;st.gS=null;st.jumpN=0;st.airSpun=false;beep(220,880,.35,'sine',.1);st.boing=1;}
+    else if(!gS.move)st.lastSafe={pi:P.indexOf(pl),pos:st.pos.clone(),up:pl.up.clone()};}
   else{st.pos.copy(toW(pl,lp));st.grounded=false;st.gS=null;const gt=groundUnder(pl,lp);hgt=gt>-1e8?lp.y-gt:99;}
   // domes on the mothership: solid glass half-spheres you can't enter
   if(pl.domes)for(const dm of pl.domes){const dx=st.pos.x-dm.c.x,dz=st.pos.z-dm.c.z,dn=Math.hypot(dx,dz)||1e-4,R=dm.r+.35,ly=st.pos.y-dm.c.y;
@@ -907,7 +940,7 @@ function buildLevel(id){
   P.forEach(pl=>{if(pl.markOn===undefined)return;const B=P.find(q=>q.key===pl.markOn);if(!B)return;const d=pl.c.clone().sub(B.c).normalize();B.taken.push(d);
     const mk=new THREE.Mesh(new THREE.RingGeometry(.9,1.25,24),new THREE.MeshBasicMaterial({color:pl.glow,transparent:true,opacity:.75,side:THREE.DoubleSide}));mk.rotation.x=-Math.PI/2;mk.position.y=.05;const g=new THREE.Group();g.add(mk);placeOn(g,B,d,0);world.add(g);});
   // golden launch star back to the mothership
-  if(LV.home){const H=P[LV.home.on];addPad(H,H.up,{level:'hub'},0xffd86a,0x8a6000,toW(H,new V(...LV.home.at)));}
+  // no golden launch star back to the ship any more: the pause menu does it
   LV.links.forEach(([a,b,at])=>{const A=P[a],B=P[b];if(A.flat)addPad(A,A.up,{to:b},0x5ff0ff,0x1890b0,toW(A,new V(...at)));else addPad(A,B.c.clone().sub(A.c).normalize(),{to:b},0x5ff0ff,0x1890b0);B.taken.push(A.c.clone().sub(B.c).normalize());});
   if(LV.hub)buildShip(P[0]);
   npc2.g.visible=!!LV.epi;if(LV.epi)buildEpilogue();
@@ -922,12 +955,87 @@ function buildLevel(id){
     enemies.push({walk:true,pl:pi,s:pl.shapes[w.s],a:w.a,b:w.b,sp:w.sp||1.3,u:rnd()*4,m,state:0,t:0,vel:new V(),ph:rnd()*6});});});
   boss=null;$('bossbar').hidden=true;if(LV.boss){if(LV.boss.mole)buildMole(P[LV.boss.on],LV.boss.on);else if(LV.boss.knight)buildKnight(P[LV.boss.on],LV.boss.on,LV.boss.at);else buildBoss(P[LV.boss.on],LV.boss.on,LV.boss.at);}
   resetEnemies();
+  if(LV.galaxy&&GAL[LV.galaxy].vista)buildVista(LV.galaxy,LV.mission);
+  if(LV.galaxy&&SKY[LV.galaxy])buildSky(LV.galaxy,LV.mission);
 }
+// ---- far celestial bodies of each nebula: fixed in the galaxy's own space, so every level of it sees the same sky
+//      p: planets [x,y,z,radius,color,ring color or 0], m: small moons, a: asteroid belts [x,y,z,spread,count,color], n: nebula clouds [x,y,z,size,color,opacity]
+const SKY={
+  jardin:{p:[[-260,90,320,46,0x8fdc7a,0xffd9a0],[300,-40,250,30,0xffb48a,0],[60,170,-300,22,0x9fe6c8,0xe0ffd0],[-330,-70,-120,34,0x6fc6a0,0]],
+    m:[[-200,40,260,7,0xfff0c0],[240,30,330,5,0xd8f5b0],[-90,-60,380,6,0xffd0e0],[350,80,-60,8,0xc8ffd8],[-60,120,-260,4,0xfff7d0]],
+    a:[[120,10,360,40,26,0x8a6a4a],[-300,0,60,50,22,0x6a8a4a]],n:[[0,60,420,520,0x7dff9a,.16],[-380,20,-200,420,0xffc88a,.12],[360,-60,-120,380,0xa8ffe0,.12]]},
+  givre:{p:[[280,70,330,52,0xcfe9ff,0xffffff],[-300,-30,260,28,0x8fc4f0,0],[-120,160,-320,24,0xe6f4ff,0xbfe4ff],[340,-80,-160,36,0xa0b8e8,0]],
+    m:[[200,30,250,6,0xffffff],[-220,60,340,8,0xdff0ff],[60,-70,400,5,0xbfe8ff],[-360,40,-40,7,0xf0f8ff],[120,130,-300,4,0xffffff]],
+    a:[[-140,-10,380,45,30,0xd8ecff],[320,20,40,50,24,0xb0d0f0]],n:[[0,80,440,540,0x9fd8ff,.16],[-400,0,-160,420,0xc8b8ff,.12],[380,-40,-220,400,0x8ff0ff,.1]]},
+  fort:{p:[[-280,60,320,56,0x6a3a8a,0xc070ff],[320,-50,240,26,0x8a2a3a,0],[100,150,-320,30,0x4a3a6a,0],[-340,-90,-140,22,0x5a2a4a,0x9a5a8a]],
+    m:[[-180,20,280,6,0xb8a0d0],[250,70,330,5,0x9a7090],[-40,-80,380,7,0x7a6a90],[360,40,-80,5,0xc0a0c0]],
+    a:[[160,0,370,60,40,0x4a4358],[-320,10,40,55,34,0x3a3448],[40,-60,-360,50,28,0x5a4060]],n:[[0,40,430,560,0xb050ff,.14],[-400,-20,-180,440,0xff4070,.08],[380,0,-200,420,0x6040ff,.1]]},
+  cosmos:{p:[[-300,120,360,40,0x7f8cff,0xffe0ff],[330,40,300,24,0xffd28a,0],[-200,-60,-300,30,0x9a7aff,0xaad0ff]],
+    m:[[200,140,380,6,0xffffff],[-360,30,120,5,0xffe8b0],[120,-60,-360,6,0xc0d0ff]],
+    a:[[260,60,160,50,30,0x8a90c8]],n:[[0,140,460,600,0x8fd0ff,.18],[-420,40,-160,460,0xff9ad8,.12],[400,-20,-260,440,0xa08aff,.14]]}};
+let nebTex=null;
+// a menacing armada of flying warships circling the Fortress nebula
+function makeWarship(sc){const g=new THREE.Group(),hull=mat(0x3c3150,0x0c0612),trim=mat(0x5e4a72,0x100818),red=new THREE.MeshBasicMaterial({color:0xff3a4a,fog:false}),sail=new THREE.MeshStandardMaterial({color:0x3a1a2a,flatShading:true,roughness:.9,side:THREE.DoubleSide,fog:false});
+  const fixFog=o=>{o.traverse(c=>{if(c.material&&c.material.fog!==false){c.material=c.material.clone();c.material.fog=false;}});};
+  const body=new THREE.Mesh(new THREE.CylinderGeometry(1.4,.5,10,6),hull);body.rotation.x=Math.PI/2;body.scale.set(1,1,.7);g.add(body);
+  const prow=new THREE.Mesh(new THREE.ConeGeometry(1.4,3.4,6),hull);prow.rotation.x=Math.PI/2;prow.position.z=6.6;prow.scale.set(1,1,.7);g.add(prow);
+  const ram=new THREE.Mesh(new THREE.ConeGeometry(.35,2.2,4),trim);ram.rotation.x=Math.PI/2;ram.position.z=9;g.add(ram);
+  const deck=new THREE.Mesh(new THREE.BoxGeometry(2.2,.3,9),trim);deck.position.y=.9;g.add(deck);
+  const castle=new THREE.Mesh(new THREE.BoxGeometry(2,1.6,2.6),hull);castle.position.set(0,1.8,-3.4);g.add(castle);
+  [-1.2,0,1.2].forEach((z,k)=>{const w=new THREE.Mesh(new THREE.PlaneGeometry(.35,.25),red);w.position.set(1.01,1.9,-3.4+z*.7);w.rotation.y=Math.PI/2;g.add(w);const w2=w.clone();w2.position.x=-1.01;w2.rotation.y=-Math.PI/2;g.add(w2);});
+  [[0,2.5],[0,-1]].forEach(([x,z],k)=>{const m=new THREE.Mesh(new THREE.CylinderGeometry(.1,.14,6-k*1.5,6),trim);m.position.set(x,4-k*.7,z);g.add(m);
+    const s=new THREE.Mesh(new THREE.PlaneGeometry(3.6-k*.8,3-k*.6,3,3),sail);s.position.set(x,4.3-k*.7,z+.2);const p=s.geometry.attributes.position;for(let i=0;i<p.count;i++)p.setZ(i,Math.cos(p.getX(i)*.7)*.5);g.add(s);});
+  [-1,1].forEach(sd=>{const wing=new THREE.Mesh(new THREE.BoxGeometry(4.2,.12,2.2),trim);wing.position.set(sd*2.6,0,-1);wing.rotation.z=sd*-.25;g.add(wing);
+    for(let k=0;k<4;k++){const c=new THREE.Mesh(new THREE.CylinderGeometry(.12,.15,.9,6),mat(0x15101c));c.rotation.z=Math.PI/2;c.position.set(sd*1.25,.3,-2+k*1.4);g.add(c);}
+    const eng=new THREE.Mesh(new THREE.CylinderGeometry(.5,.6,1.6,8),hull);eng.rotation.x=Math.PI/2;eng.position.set(sd*3.9,-.35,-1.6);g.add(eng);
+    const fl=new THREE.Mesh(new THREE.CircleGeometry(.42,10),new THREE.MeshBasicMaterial({color:0xff5a3a,fog:false}));fl.position.set(sd*3.9,-.35,-2.42);fl.rotation.y=Math.PI;g.add(fl);});
+  const flag=new THREE.Mesh(new THREE.PlaneGeometry(1.2,.6),new THREE.MeshBasicMaterial({color:0x8a1020,side:THREE.DoubleSide,fog:false}));flag.position.set(.6,7.2,2.5);g.add(flag);
+  const eye=new THREE.Mesh(new THREE.SphereGeometry(.3,8,6),red);eye.position.set(0,.2,7.6);g.add(eye);
+  fixFog(g);g.scale.setScalar(sc);return g;}
+function buildFleet(base){const fleet=new THREE.Group();fleet.position.copy(base);world.add(fleet);spinners.push([fleet,.006]);
+  // a flagship and its escorts in loose wedges, at different heights, all sailing the same way around the nebula
+  [[170,30,0,2.2],[186,24,-.07,1.3],[160,38,-.08,1.3],[200,16,-.14,1],[150,46,-.15,1],[230,-10,.9,1.6],[244,-16,.84,1],[220,-4,.82,1],
+   [140,60,2.3,1.8],[154,54,2.22,1.1],[128,66,2.2,1],[260,20,3.6,2],[276,12,3.52,1.2],[246,28,3.5,1.2],[190,-30,4.8,1.4],[206,-36,4.72,1]].forEach(([r,y,a,sc])=>{
+    const sh=makeWarship(sc*1.1);sh.position.set(Math.cos(a)*r*1.65,y*1.4,Math.sin(a)*r*1.65);sh.rotation.y=-a;sh.rotateY(Math.PI);sh.rotateZ(.06);fleet.add(sh);});
+  return fleet;}
+function buildSky(gk,cur){const S=SKY[gk],A=GAL[gk].vista,here=new THREE.Box3().setFromObject(world).getCenter(new V());
+  const base=here.clone();if(A&&A[cur])base.addScaledVector(new V(...A[cur]),-150);
+  const at=(x,y,z)=>new V(x,y,z).add(base);
+  if(!nebTex){const cv=document.createElement('canvas');cv.width=cv.height=128;const x=cv.getContext('2d'),g=x.createRadialGradient(64,64,0,64,64,64);
+    g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.35,'rgba(255,255,255,.45)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,128,128);nebTex=new THREE.CanvasTexture(cv);}
+  S.n.forEach(([x,y,z,sz,c,o])=>{const m=new THREE.Sprite(new THREE.SpriteMaterial({map:nebTex,color:c,transparent:true,opacity:o,depthWrite:false,fog:false,blending:THREE.AdditiveBlending}));
+    m.scale.set(sz,sz*.6,1);m.position.copy(at(x,y,z));m.renderOrder=-2;world.add(m);
+    const m2=m.clone();m2.material=m.material.clone();m2.material.opacity=o*.7;m2.scale.set(sz*.6,sz*.5,1);m2.position.add(new V(sz*.25,sz*.08,0));world.add(m2);});
+  S.p.forEach(([x,y,z,r,c,rc],k)=>{const g=new THREE.Group();g.position.copy(at(x,y,z));world.add(g);
+    const geo=new THREE.IcosahedronGeometry(r,3),cols=[],cc=new THREE.Color(),n=geo.attributes.position.count;
+    for(let i=0;i<n;i+=3){cc.setHex(c).offsetHSL(0,0,(rnd()-.5)*.08);const band=Math.sin(geo.attributes.position.getY(i)/r*7)*.05;cc.offsetHSL(0,0,band);for(let q=0;q<3;q++)cols.push(cc.r,cc.g,cc.b);}
+    geo.setAttribute('color',new THREE.Float32BufferAttribute(cols,3));
+    const pl=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({vertexColors:true,flatShading:true,roughness:.9,fog:false,emissive:new THREE.Color(c).multiplyScalar(.12)}));g.add(pl);spinners.push([pl,.02+k*.008]);
+    const halo=new THREE.Mesh(new THREE.SphereGeometry(r*1.12,24,16),new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:.1,side:THREE.BackSide,depthWrite:false,fog:false}));g.add(halo);
+    if(rc){const ring=new THREE.Mesh(new THREE.RingGeometry(r*1.35,r*2.05,64),new THREE.MeshBasicMaterial({color:rc,transparent:true,opacity:.35,side:THREE.DoubleSide,depthWrite:false,fog:false}));ring.rotation.set(1.25+k*.2,.3*k,.25);g.add(ring);}});
+  S.m.forEach(([x,y,z,r,c])=>{const m=new THREE.Mesh(new THREE.IcosahedronGeometry(r,1),new THREE.MeshStandardMaterial({color:c,flatShading:true,roughness:1,fog:false,emissive:new THREE.Color(c).multiplyScalar(.15)}));m.position.copy(at(x,y,z));world.add(m);spinners.push([m,.05]);});
+  if(gk==='fort')buildFleet(base.clone().add(new V(0,0,30)));
+  S.a.forEach(([x,y,z,sp,n,c])=>{const g=new THREE.Group();g.position.copy(at(x,y,z));world.add(g);spinners.push([g,.015]);const mt=new THREE.MeshStandardMaterial({color:c,flatShading:true,roughness:1,fog:false});
+    for(let i=0;i<n;i++){const a=rnd()*6.283,rr=sp*(.4+rnd()*.6),m=new THREE.Mesh(new THREE.DodecahedronGeometry(1+rnd()*3.5,0),mt);m.position.set(Math.cos(a)*rr,(rnd()-.5)*sp*.15,Math.sin(a)*rr);m.rotation.set(rnd()*3,rnd()*3,0);g.add(m);}});}
+// ---- the galaxy seen from afar: the other levels of the same galaxy float in the distance, at fixed places
+//      (each level has an anchor; from level j, level i sits 150 away in the direction anchor i - anchor j), half size, in a soft haze, no collisions
+function buildVista(gk,cur){const G=GAL[gk],A=G.vista,haze=new THREE.Color(0x0b1030),cache=new Map();
+  const here=new THREE.Box3().setFromObject(world).getCenter(new V());
+  const dim=m=>{if(cache.has(m))return cache.get(m);const c=m.clone();c.fog=false;if(c.color)c.color.lerp(haze,.36);if(c.emissive)c.emissive.multiplyScalar(.5);if(c.opacity!==undefined&&c.transparent)c.opacity*=.7;cache.set(m,c);return c;};
+  G.missions.forEach((M,i)=>{if(i===cur||!A[i])return;const L=missionLevel(gk+':'+i),vg=new THREE.Group();
+    L.planets.forEach(d=>{if(d.flat){const pl={obs:[],taken:[],pads:[]};buildFlat(pl,d);world.remove(pl.g);vg.add(pl.g);return;}
+      const c=new V(...d.c),g=new THREE.IcosahedronGeometry(d.r,3),n=g.attributes.position.count,col=[],cc=new THREE.Color();
+      for(let k=0;k<n;k+=3){cc.setHex(d.cols[Math.floor(rnd()*d.cols.length)]);for(let q=0;q<3;q++)col.push(cc.r,cc.g,cc.b);}
+      g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));const m=new THREE.Mesh(g,new THREE.MeshStandardMaterial({vertexColors:true,flatShading:true,roughness:.9,emissive:d.emi||0}));m.position.copy(c);vg.add(m);
+      const halo=new THREE.Mesh(new THREE.SphereGeometry(d.r*1.18,24,16),new THREE.MeshBasicMaterial({color:d.glow,transparent:true,opacity:.08,side:THREE.BackSide,depthWrite:false}));halo.position.copy(c);vg.add(halo);});
+    vg.traverse(o=>{if(o.material)o.material=Array.isArray(o.material)?o.material.map(dim):dim(o.material);});
+    const ctr=new THREE.Box3().setFromObject(vg).getCenter(new V()),S=.6,off=new V(...A[i]).sub(new V(...A[cur])).normalize().multiplyScalar(150);
+    vg.scale.setScalar(S);vg.position.copy(here).add(off).addScaledVector(ctr,-S);world.add(vg);});}
 // the mothership: a big flat deck floating in space, hull below, domes leading to the galaxies, a mast, a cabin, a lookout
 function buildShip(pl){
   const R=16,metal=c=>new THREE.MeshStandardMaterial({color:c,flatShading:true,roughness:.8,metalness:.12});
   const obs=(x,z,r,h)=>pl.obs.push({p:new V(x,0,z),r,h});
-  const deck=new THREE.Mesh(new THREE.CylinderGeometry(R,R,1.2,56),metal(0xb7c0d6));deck.position.y=-.6;world.add(deck);
+  const deck=new THREE.Mesh(new THREE.CylinderGeometry(R,R,1.2,56),metal(0xa4adc3));deck.position.y=-.6;world.add(deck);
   const hull=new THREE.Mesh(new THREE.SphereGeometry(R,32,12,0,Math.PI*2,Math.PI/2,Math.PI/2),metal(0x9aa6c4));hull.scale.y=.45;hull.position.y=-1.15;world.add(hull);
   const keel=new THREE.Mesh(new THREE.ConeGeometry(2,4.5,10),metal(0x7c86a6));keel.rotation.x=Math.PI;keel.position.y=-9.5;world.add(keel);
   const trim=new THREE.Mesh(new THREE.TorusGeometry(R,.18,6,110),mat(0x3fe0ff,0x1aa8c8));trim.rotation.x=Math.PI/2;trim.position.y=.02;world.add(trim);
@@ -935,9 +1043,9 @@ function buildShip(pl){
   {const sh=new THREE.Shape();for(let i=0;i<10;i++){const rr=i%2?1.4:3.4,a=i/10*Math.PI*2+Math.PI/2;i?sh.lineTo(Math.cos(a)*rr,Math.sin(a)*rr):sh.moveTo(Math.cos(a)*rr,Math.sin(a)*rr);}
    const em=new THREE.Mesh(new THREE.ShapeGeometry(sh),new THREE.MeshBasicMaterial({color:0xffd23f,transparent:true,opacity:.45,side:THREE.DoubleSide}));em.rotation.x=-Math.PI/2;em.position.set(0,.025,0);world.add(em);}
   // footbridge + lookout with a telescope
-  const bridge=new THREE.Mesh(new THREE.BoxGeometry(4.4,.6,10.5),metal(0xc8cfdd));bridge.position.set(0,-.3,20);world.add(bridge);
+  const bridge=new THREE.Mesh(new THREE.BoxGeometry(4.4,.6,10.5),metal(0xb3bbcc));bridge.position.set(0,-.3,20);world.add(bridge);
   [-1,1].forEach(sd=>{const l=new THREE.Mesh(new THREE.BoxGeometry(.12,.1,10),mat(0x3fe0ff,0x1aa8c8));l.position.set(sd*2.2,.02,20);world.add(l);});
-  const look=new THREE.Mesh(new THREE.CylinderGeometry(5,5,1,36),metal(0xb7c0d6));look.position.set(0,-.5,28.5);world.add(look);
+  const look=new THREE.Mesh(new THREE.CylinderGeometry(5,5,1,36),metal(0xa4adc3));look.position.set(0,-.5,28.5);world.add(look);
   const lookB=new THREE.Mesh(new THREE.ConeGeometry(5,4,36),metal(0x9aa6c4));lookB.rotation.x=Math.PI;lookB.position.set(0,-3,28.5);world.add(lookB);
   const lookT=new THREE.Mesh(new THREE.TorusGeometry(5,.14,6,56),mat(0x3fe0ff,0x1aa8c8));lookT.rotation.x=Math.PI/2;lookT.position.set(0,.02,28.5);world.add(lookT);
   {const g=new THREE.Group(),leg=new THREE.Mesh(new THREE.CylinderGeometry(.12,.25,1.3,8),metal(0x5a6480));leg.position.y=.65;
@@ -948,8 +1056,8 @@ function buildShip(pl){
   // mast with a glowing star on top
   {const X=6,Z=-11.5,m=new THREE.Mesh(new THREE.CylinderGeometry(.28,.42,9,8),metal(0x8a94b0));m.position.set(X,4.5,Z);world.add(m);
    const top=new THREE.Mesh(new THREE.OctahedronGeometry(.75),mat(0xffe27a,0xffb000));top.position.set(X,9.5,Z);world.add(top);spinners.push([top,1.2]);
-   const yard=new THREE.Mesh(new THREE.BoxGeometry(5.5,.16,.16),metal(0x8a94b0));yard.position.set(X,7.2,Z);world.add(yard);
-   [-2.6,2.6].forEach(x=>{const l=new THREE.Mesh(new THREE.SphereGeometry(.24,8,6),mat(0xfff2b0,0xffc040));l.position.set(X+x,6.9,Z);world.add(l);});obs(X,Z,.5,9);}
+   const yard=new THREE.Mesh(new THREE.BoxGeometry(5.5,.16,.16),metal(0x8a94b0));yard.position.set(X,8.7,Z);world.add(yard);
+   [-2.6,2.6].forEach(x=>{const l=new THREE.Mesh(new THREE.SphereGeometry(.24,8,6),mat(0xfff2b0,0xffc040));l.position.set(X+x,8.4,Z);world.add(l);});obs(X,Z,.5,9);}
   // pilot cabin
   {const g=new THREE.Group(),dome=new THREE.Mesh(new THREE.SphereGeometry(2.2,18,10,0,Math.PI*2,0,Math.PI/2),new THREE.MeshStandardMaterial({color:0x9fe8ff,transparent:true,opacity:.35,roughness:.1,metalness:.2,emissive:0x0a3040}));
    const rim=new THREE.Mesh(new THREE.TorusGeometry(2.2,.16,6,28),metal(0x9aa3bd));rim.rotation.x=Math.PI/2;
@@ -966,25 +1074,71 @@ function buildShip(pl){
     const fl=new THREE.Mesh(new THREE.CircleGeometry(1.25,14),mat(0xffb347,0xff7a1a));fl.position.set(k*4,1.2,-48.05);fl.rotation.y=Math.PI;world.add(fl);
     const glow=new THREE.Mesh(new THREE.ConeGeometry(1.2,3.6,14,1,true),new THREE.MeshBasicMaterial({color:0xffc27a,transparent:true,opacity:.35,side:THREE.DoubleSide,depthWrite:false}));glow.rotation.x=-Math.PI/2;glow.position.set(k*4,1.2,-49.8);world.add(glow);}
   // side platforms (one per galaxy) linked to the deck by footbridges
-  [-1,1].forEach(sd=>{const br=new THREE.Mesh(new THREE.BoxGeometry(9,.6,3.6),metal(0xc8cfdd));br.position.set(sd*18.5,-.3,6);world.add(br);
+  [-1,1].forEach(sd=>{const br=new THREE.Mesh(new THREE.BoxGeometry(9,.6,3.6),metal(0xb3bbcc));br.position.set(sd*18.5,-.3,6);world.add(br);
     [-1,1].forEach(e=>{const l=new THREE.Mesh(new THREE.BoxGeometry(9,.1,.12),mat(0x3fe0ff,0x1aa8c8));l.position.set(sd*18.5,.02,6+e*1.8);world.add(l);});
-    const pf=new THREE.Mesh(new THREE.CylinderGeometry(6.5,6.5,1,40),metal(0xb7c0d6));pf.position.set(sd*28.5,-.5,6);world.add(pf);
+    const pf=new THREE.Mesh(new THREE.CylinderGeometry(6.5,6.5,1,40),metal(0xa4adc3));pf.position.set(sd*28.5,-.5,6);world.add(pf);
     const pb=new THREE.Mesh(new THREE.ConeGeometry(6.5,5,40),metal(0x9aa6c4));pb.rotation.x=Math.PI;pb.position.set(sd*28.5,-3.5,6);world.add(pb);
     const pt=new THREE.Mesh(new THREE.TorusGeometry(6.5,.14,6,60),mat(0x3fe0ff,0x1aa8c8));pt.rotation.x=Math.PI/2;pt.position.set(sd*28.5,.02,6);world.add(pt);});
   // upper deck at the stern: a staircase, a superstructure with lit portholes, and the fortress dome at the very end
   for(let i=0;i<11;i++){const h=.3*(i+1),st2=new THREE.Mesh(new THREE.BoxGeometry(4.4,h,.8),metal(i%2?0xc8cfdd:0xbac2d4));st2.position.set(0,h/2,-8.6-i*.8);world.add(st2);
     const ed=new THREE.Mesh(new THREE.BoxGeometry(4.4,.05,.06),mat(0x3fe0ff,0x1aa8c8));ed.position.set(0,h+.01,-8.6-i*.8+.38);world.add(ed);}
   [-1,1].forEach(sd=>{const rail=new THREE.Mesh(new THREE.BoxGeometry(.1,.1,9.2),mat(0x8a94b0));rail.position.set(sd*2.3,2.6,-12.6);rail.rotation.x=Math.atan2(3.3,8.8);world.add(rail);});
-  {const sup=new THREE.Mesh(new THREE.BoxGeometry(11,6.6,14),metal(0xb7c0d6));sup.position.set(0,.3,-24);world.add(sup);
+  {const sup=new THREE.Mesh(new THREE.BoxGeometry(11,6.6,14),metal(0xa4adc3));sup.position.set(0,.3,-24);world.add(sup);
    const keel2=new THREE.Mesh(new THREE.BoxGeometry(9,3,13),metal(0x9aa6c4));keel2.position.set(0,-4.4,-24.5);world.add(keel2);
    const tt=new THREE.Mesh(new THREE.BoxGeometry(11.2,.12,14.2),mat(0x3fe0ff,0x1aa8c8));tt.position.set(0,3.5,-24);world.add(tt);
-   const deck2=new THREE.Mesh(new THREE.BoxGeometry(10.6,.05,13.6),metal(0xc8cfdd));deck2.position.set(0,3.64,-24);world.add(deck2);
+   const deck2=new THREE.Mesh(new THREE.BoxGeometry(10.6,.05,13.6),metal(0xb3bbcc));deck2.position.set(0,3.64,-24);world.add(deck2);
    [-1,1].forEach(sd=>{for(let k=0;k<5;k++){const w=new THREE.Mesh(new THREE.CircleGeometry(.35,12),mat(0xfff2b0,0xffc040));w.position.set(sd*5.51,1.2,-18.5-k*2.8);w.rotation.y=sd*Math.PI/2;world.add(w);}
      const rl=new THREE.Mesh(new THREE.BoxGeometry(.1,.1,14),mat(0x8a94b0));rl.position.set(sd*5.3,4.5,-24);world.add(rl);
      for(let k=0;k<8;k++){const p=new THREE.Mesh(new THREE.CylinderGeometry(.05,.05,.9,6),mat(0x8a94b0));p.position.set(sd*5.3,4.05,-17.2-k*1.95);world.add(p);}});
-   const pf=new THREE.Mesh(new THREE.CylinderGeometry(6.5,6.5,1,40),metal(0xb7c0d6));pf.position.set(0,3.1,-38);world.add(pf);
+   const pf=new THREE.Mesh(new THREE.CylinderGeometry(6.5,6.5,1,40),metal(0xa4adc3));pf.position.set(0,3.1,-38);world.add(pf);
    const pb=new THREE.Mesh(new THREE.ConeGeometry(6.5,6,40),metal(0x9aa6c4));pb.rotation.x=Math.PI;pb.position.set(0,-.4,-38);world.add(pb);
    const pt=new THREE.Mesh(new THREE.TorusGeometry(6.5,.14,6,60),mat(0xd06aff,0x6a20a0));pt.rotation.x=Math.PI/2;pt.position.set(0,3.62,-38);world.add(pt);}
+  // ---- cosy hub extras: a climb around the mast up to a crow's nest, a bouncy flower to a floating garden, a fountain, a reading nook, planters, string lights, fireflies
+  {const step=metal(0xb3bbcc),glow=mat(0x3fe0ff,0x1aa8c8);
+   [90,150,210,270,330,30].forEach((a,k)=>{const x=6+3.2*Math.cos(a*Math.PI/180),z=-11.5+3.2*Math.sin(a*Math.PI/180),t=1.1*(k+1);
+     const d=new THREE.Mesh(new THREE.CylinderGeometry(.8,.7,.35,16),step);d.position.set(x,t-.175,z);world.add(d);
+     const r=new THREE.Mesh(new THREE.TorusGeometry(.8,.05,6,24),glow);r.rotation.x=Math.PI/2;r.position.set(x,t,z);world.add(r);
+     const arm=new THREE.Mesh(new THREE.BoxGeometry(.12,.12,2.4),metal(0x8a94b0));arm.position.set((x+6)/2,t-.3,(z-11.5)/2);arm.lookAt(6,t-.3,-11.5);world.add(arm);});
+   const nest=new THREE.Mesh(new THREE.CylinderGeometry(1.6,1.3,.4,24),metal(0xa4adc3));nest.position.set(6,7.5,-11.5);world.add(nest);
+   const nr=new THREE.Mesh(new THREE.TorusGeometry(1.6,.07,6,36),mat(0xffd23f,0xb08000));nr.rotation.x=Math.PI/2;nr.position.set(6,7.72,-11.5);world.add(nr);
+   // pennants from the yard down to the deck
+   const pc=[0xff8fb1,0xffd23f,0x7fd8ff,0xb7f08a,0xc6a8ff];
+   [[-6,-1],[6,4]].forEach(([dx,dz],j)=>{for(let i=1;i<10;i++){const u=i/10,x=6+dx*u*1.6,z=-11.5+dz*u*1.6,y=8.7-u*7.4+Math.sin(u*Math.PI)*-.6;
+     const f=new THREE.Mesh(new THREE.ConeGeometry(.16,.34,3),mat(pc[(i+j)%5]));f.position.set(x,y,z);f.rotation.x=Math.PI;world.add(f);}});
+   // bouncy flower: a big soft bloom that throws Alba up to the floating garden
+   const fl=new THREE.Group();fl.position.set(-9,0,10);world.add(fl);
+   const stem=new THREE.Mesh(new THREE.CylinderGeometry(.9,1,.35,20),mat(0x6fcf6a));stem.position.y=.17;fl.add(stem);
+   for(let i=0;i<8;i++){const p=new THREE.Mesh(new THREE.SphereGeometry(.55,10,6),mat(0xff9ecf,0x5a1a38));p.scale.set(1,.35,.6);const a=i/8*Math.PI*2;p.position.set(Math.cos(a)*.95,.32,Math.sin(a)*.95);p.rotation.y=-a;fl.add(p);}
+   const hc=new THREE.Mesh(new THREE.CylinderGeometry(.6,.6,.12,20),mat(0xffd23f,0x8a6400));hc.position.y=.38;fl.add(hc);pl.bloom=fl;
+   // floating garden: grassy island with a bench and a lantern
+   const isl=new THREE.Mesh(new THREE.CylinderGeometry(3.4,3.1,1.4,28),[mat(0x8a6a4a),mat(0x7ed957),mat(0x8a6a4a)]);isl.position.set(-10,5.8,18.5);world.add(isl);
+   const ic=new THREE.Mesh(new THREE.ConeGeometry(3,3.6,9),mat(0x8a6a4a));ic.rotation.x=Math.PI;ic.position.set(-10,3.3,18.5);world.add(ic);
+   const bench=new THREE.Group();bench.position.set(-10.3,6.5,20.8);world.add(bench);const wood=mat(0xb07a4a);
+   const seat=new THREE.Mesh(new THREE.BoxGeometry(1.8,.12,.55),wood);seat.position.y=.45;const back=new THREE.Mesh(new THREE.BoxGeometry(1.8,.5,.1),wood);back.position.set(0,.8,.25);bench.add(seat,back);
+   [-.75,.75].forEach(x=>{const l=new THREE.Mesh(new THREE.BoxGeometry(.1,.45,.5),mat(0x6a4a2a));l.position.set(x,.22,0);bench.add(l);});bench.rotation.y=Math.PI;pl.obs.push({p:new V(-10.3,6.5,20.8),r:.9,h:1});
+   const lp2=new THREE.Mesh(new THREE.CylinderGeometry(.06,.08,2.2,6),metal(0x5a6480));lp2.position.set(-12.6,7.6,19.4);world.add(lp2);
+   const lan=new THREE.Mesh(new THREE.SphereGeometry(.26,10,8),mat(0xfff2b0,0xffc040));lan.position.set(-12.6,8.8,19.4);world.add(lan);pl.obs.push({p:new V(-12.6,6.5,19.4),r:.25,h:2.4});
+   // star fountain
+   const bas=new THREE.Mesh(new THREE.CylinderGeometry(1.5,1.6,.6,24),metal(0xb3bbcc));bas.position.set(9,.3,10);world.add(bas);
+   const wat=new THREE.Mesh(new THREE.CircleGeometry(1.25,24),new THREE.MeshStandardMaterial({color:0x7fd8ff,emissive:0x1a6a9a,transparent:true,opacity:.8,roughness:.1}));wat.rotation.x=-Math.PI/2;wat.position.set(9,.62,10);world.add(wat);
+   const fs=new THREE.Mesh(starGeo,starMat);fs.scale.setScalar(.6);fs.position.set(9,1.6,10);world.add(fs);spinners.push([fs,1]);pl.fstar=fs;
+   // reading nook: rug, cushions, a bookshelf and a little lamp
+   const rug=new THREE.Mesh(new THREE.CircleGeometry(1.8,28),new THREE.MeshStandardMaterial({color:0xc6a8ff,roughness:1}));rug.rotation.x=-Math.PI/2;rug.position.set(-9.5,.03,-3);world.add(rug);
+   const rug2=new THREE.Mesh(new THREE.RingGeometry(1.3,1.45,28),new THREE.MeshBasicMaterial({color:0xffd23f}));rug2.rotation.x=-Math.PI/2;rug2.position.set(-9.5,.04,-3);world.add(rug2);
+   [[-10.4,-2.4,0xff8fb1],[-8.7,-2.2,0x7fd8ff]].forEach(([x,z,c])=>{const cu=new THREE.Mesh(new THREE.SphereGeometry(.45,12,8),mat(c));cu.scale.y=.45;cu.position.set(x,.2,z);world.add(cu);});
+   const sh=new THREE.Group();sh.position.set(-11.8,0,-4.4);sh.rotation.y=.9;world.add(sh);const sf=new THREE.Mesh(new THREE.BoxGeometry(1.6,2,.5),wood);sf.position.y=1;sh.add(sf);
+   const bc=[0xff8fb1,0x7fd8ff,0xffd23f,0xb7f08a,0xc6a8ff,0xffb347];for(let r=0;r<3;r++)for(let i=0;i<5;i++){const b=new THREE.Mesh(new THREE.BoxGeometry(.18,.42,.36),mat(bc[(i+r*2)%6]));b.position.set(-.6+i*.28,.42+r*.6,.12);sh.add(b);}
+   pl.obs.push({p:new V(-11.8,0,-4.4),r:.9,h:2});
+   const nl=new THREE.Mesh(new THREE.SphereGeometry(.22,10,8),mat(0xfff2b0,0xffc040));nl.position.set(-8,.9,-4.4);world.add(nl);const np2=new THREE.Mesh(new THREE.CylinderGeometry(.05,.12,.9,6),metal(0x5a6480));np2.position.set(-8,.45,-4.4);world.add(np2);pl.obs.push({p:new V(-8,0,-4.4),r:.2,h:1});
+   // planters along the deck
+   [[4.4,12.2],[-4.4,12.2],[12.4,-1],[-12.6,-6.4],[7.4,12.6]].forEach(([x,z])=>{const b=new THREE.Mesh(new THREE.CylinderGeometry(.9,.75,.4,14),mat(0xb07a4a));b.position.set(x,.2,z);world.add(b);});
+   // string lights from the mast to the cabin and to the lookout bridge
+   [[[6,8.6,-11.5],[-8,2.2,-10.5]],[[6,8.6,-11.5],[2.2,1.2,15]],[[6,8.6,-11.5],[14,1.7,-3]]].forEach(([a,b],j)=>{for(let i=1;i<16;i++){const u=i/16,x=a[0]+(b[0]-a[0])*u,z=a[2]+(b[2]-a[2])*u,y=a[1]+(b[1]-a[1])*u-Math.sin(u*Math.PI)*1.2;
+     const l=new THREE.Mesh(new THREE.SphereGeometry(.1,6,4),mat(pc[(i+j)%5],pc[(i+j)%5]));l.position.set(x,y,z);world.add(l);}});
+   // fireflies drifting around the ship
+   const ff=new THREE.Group();world.add(ff);spinners.push([ff,.05]);
+   for(let i=0;i<46;i++){const a=rnd()*6.283,r=6+rnd()*22,f=new THREE.Mesh(new THREE.SphereGeometry(.07,6,4),new THREE.MeshBasicMaterial({color:rnd()<.5?0xfff2a8:0xbff6ff}));f.position.set(Math.cos(a)*r,1+rnd()*9,Math.sin(a)*r);ff.add(f);}
+   pl.flies=ff;}
   // galaxy domes: stand in front of one and press jump to pick one of the galaxy's 3 stars
   pl.domes=[];obs(0,2.5,.45,2);
   [['jardin',new V(-28.5,0,6)],['givre',new V(28.5,0,6)],['fort',new V(0,3.6,-38)]].forEach(([g,c])=>{const G=GAL[g],locked=(g==='givre'&&!gotIn('jardin').includes(2))||(g==='fort'&&!gotIn('givre').includes(2)),R2=3.3,reveal=!locked&&!!(st.arrive&&st.arrive.first===g);
@@ -1230,8 +1384,8 @@ $('style').addEventListener('click',()=>{styleIx=(styleIx+1)%STYLES.length;try{l
 // Every action has a canonical key that the game logic listens to. A rebound key is translated to that
 // canonical key before anything else sees it; the gamepad sends the same canonical keys.
 const ACTIONS=[['up','Avancer','KeyW'],['down','Reculer','KeyS'],['left','Aller à gauche','KeyA'],['right','Aller à droite','KeyD'],
-  ['jump','Sauter · parler','Space'],['spin','Tournoyer','KeyE'],['crouch','S’accroupir','KeyC'],['pause','Menu pause','Enter']];
-const PADDEF={jump:0,spin:2,crouch:6,pause:9},PADACT=['jump','spin','crouch','pause'];
+  ['jump','Sauter · parler','Space'],['spin','Tournoyer','KeyE'],['crouch','S’accroupir','KeyC'],['cam','Recentrer la caméra','KeyQ'],['pause','Menu pause','Enter']];
+const PADDEF={jump:0,spin:2,crouch:6,cam:4,pause:9},PADACT=['jump','spin','crouch','cam','pause'];
 const PADN=['A','B','X','Y','LB','RB','LT','RT','Select','Start','L3','R3','↑','↓','←','→','Home'];
 let binds={k:{},p:{}};try{const v=JSON.parse(localStorage.getItem('alba-binds'));if(v&&v.k&&v.p)binds=v;}catch(e){}
 const keyOf=a=>binds.k[a]||ACTIONS.find(x=>x[0]===a)[2];
@@ -1284,7 +1438,7 @@ function padLoop(){requestAnimationFrame(padLoop);
     padPrev=now;return;}
   if(stick.id==null){stick.x=Math.max(-1,Math.min(1,lx));stick.y=Math.max(-1,Math.min(1,-ly));}
   if(st.started&&!st.shot&&(rx||ry)){st.camF.applyAxisAngle(st.up,-rx*.045);st.pitch=Math.min(1.15,Math.max(.08,st.pitch+ry*.02));}
-  [['jump','Space'],['spin','KeyE'],['crouch','KeyC'],['pause','Enter']].forEach(([a,c])=>{const i=padOf(a);if(down(i))synth('keydown',c);if(up(i))synth('keyup',c);});
+  [['jump','Space'],['spin','KeyE'],['crouch','KeyC'],['cam','KeyQ'],['pause','Enter']].forEach(([a,c])=>{const i=padOf(a);if(down(i))synth('keydown',c);if(up(i))synth('keyup',c);});
   [[12,'ArrowUp'],[13,'ArrowDown'],[14,'ArrowLeft'],[15,'ArrowRight']].forEach(([i,c])=>{if(PADACT.some(a=>padOf(a)===i))return;if(down(i))synth('keydown',c);if(up(i))synth('keyup',c);});
   padPrev=now;}
 addEventListener('gamepadconnected',()=>{try{window.focus();}catch(e){}if(st.started)toast('Manette connectée');});
@@ -1367,7 +1521,7 @@ function warp(to,pad){st.cpBody=null;st.warp={t:0,to,pad,done:false};st.vt.set(0
 
 // input
 const keys={};
-addEventListener('keydown',e=>{keys[e.code]=true;if(e.code==='Space'){st.jumpBuf=.15;e.preventDefault();}if(['KeyE','ShiftLeft','ShiftRight'].includes(e.code)&&!e.repeat)st.spinBuf=.15;if(e.code.startsWith('Arrow'))e.preventDefault();});
+addEventListener('keydown',e=>{if(e.code==='KeyQ'&&!e.repeat)st.recenter=.45;keys[e.code]=true;if(e.code==='Space'){st.jumpBuf=.15;e.preventDefault();}if(['KeyE','ShiftLeft','ShiftRight'].includes(e.code)&&!e.repeat)st.spinBuf=.15;if(e.code.startsWith('Arrow'))e.preventDefault();});
 addEventListener('keyup',e=>{keys[e.code]=false;});
 addEventListener('blur',()=>{for(const k in keys)keys[k]=false;});
 let drag=null;const stick={x:0,y:0,id:null};
@@ -1383,6 +1537,7 @@ const stickEnd=()=>{stick.id=null;stick.x=stick.y=0;knob.style.transform='';};
 stickEl.addEventListener('pointerup',stickEnd);stickEl.addEventListener('pointercancel',stickEnd);
 $('jump').addEventListener('pointerdown',e=>{e.preventDefault();st.jumpBuf=.15;});
 $('spin').addEventListener('pointerdown',e=>{e.preventDefault();st.spinBuf=.15;});
+$('camc').addEventListener('pointerdown',e=>{e.preventDefault();st.recenter=.45;});
 {const cb=$('crouch');cb.addEventListener('pointerdown',e=>{e.preventDefault();st.touchCrouch=true;});['pointerup','pointercancel','pointerleave'].forEach(n=>cb.addEventListener(n,()=>st.touchCrouch=false));}
 
 // sound
@@ -1404,6 +1559,13 @@ function jingle(){if(!ac)return;try{const t0=ac.currentTime+.05,out=ac.createGai
   [[523.25,.18],[659.25,.15],[783.99,.15],[1046.5,.12],[261.63,.16]].forEach(([f,v])=>{note(f,.5,1.6,'triangle',v);note(f*1.003,.5,1.6,'sine',v*.5);});
   [2093,2637,3136,2637,3136,4186].forEach((f,i)=>note(f,.6+i*.09,.4,'sine',.04));
   setTimeout(()=>music.duck(false),3200);}catch(e){}}
+// spike traps: a low iron grinding, then a heavy metallic clang (inharmonic partials + a short filtered noise hit)
+function grind(){if(!ac)return;try{const t=ac.currentTime,o=ac.createOscillator(),f=ac.createBiquadFilter(),g=ac.createGain();o.type='sawtooth';o.frequency.setValueAtTime(62,t);o.frequency.linearRampToValueAtTime(48,t+.45);
+  f.type='lowpass';f.frequency.value=320;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.05,t+.08);g.gain.exponentialRampToValueAtTime(.001,t+.5);o.connect(f).connect(g).connect(ac.destination);o.start(t);o.stop(t+.52);}catch(e){}}
+function clang(){if(!ac)return;try{const t=ac.currentTime;[[92,.07,.9],[147,.05,.7],[233,.035,.55],[371,.02,.4],[517,.012,.3]].forEach(([fr,v,d])=>{const o=ac.createOscillator(),g=ac.createGain();o.type='triangle';o.frequency.setValueAtTime(fr*1.03,t);o.frequency.exponentialRampToValueAtTime(fr,t+.05);
+    g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0008,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d+.02);});
+  const n=ac.createBufferSource(),b=ac.createBuffer(1,ac.sampleRate*.12|0,ac.sampleRate),dd=b.getChannelData(0);for(let i=0;i<dd.length;i++)dd[i]=(Math.random()*2-1)*Math.pow(1-i/dd.length,3);
+  const f=ac.createBiquadFilter(),g=ac.createGain();f.type='bandpass';f.frequency.value=900;f.Q.value=2.5;g.gain.value=.12;n.buffer=b;n.connect(f).connect(g).connect(ac.destination);n.start(t);}catch(e){}}
 function beep(f1,f2,dur,type='triangle',vol=.15){if(!ac)return;try{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.type=type;o.frequency.setValueAtTime(f1,t);o.frequency.exponentialRampToValueAtTime(f2,t+dur);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+dur);}catch(e){}}
 
 // helpers
@@ -1689,11 +1851,13 @@ function update(dt){
   shadow.visible=!st.flight;shadow.position.copy(pl.c).addScaledVector(sd,pl.r*.992+.04);shadow.quaternion.setFromUnitVectors(new V(0,0,1),sd);shadow.scale.setScalar(Math.max(.3,1-h*.15));}
   // pads pulse
   for(const [o,sp] of spinners)o.rotation.y+=dt*sp;
+  if(LV&&LV.hub&&P[0]&&P[0].bloom){st.boing=Math.max(0,(st.boing||0)-dt*2.5);const k=st.boing,w=Math.sin((1-k)*14)*k;P[0].bloom.scale.set(1+.3*w,1-.45*w,1+.3*w);}
   // launch stars turn slowly, and whirl while they send you off
   P.forEach(p=>p.pads.forEach(pd=>{const t=performance.now(),s=1+Math.sin(t/250)*.05;pd.ring.scale.set(s,s,s);pd.ring.position.y=1.05+Math.sin(t/400)*.12;
     pd.whirl=Math.max(0,(pd.whirl||0)-dt);if((st.flight&&st.flight.pad===pd)||(st.warp&&st.warp.pad===pd))pd.whirl=.6;pd.vel=(pd.vel||1.2)+((pd.whirl>0?22:1.2)-(pd.vel||1.2))*Math.min(1,dt*(pd.whirl>0?6:1.5));pd.arrow.rotation.y+=dt*pd.vel;}));
   // camera
   {const c=st.sUp.dot(st.up);if(c<.99999){let ax=st.sUp.clone().cross(st.up);if(ax.lengthSq()<1e-8)ax=tangent(st.camF.clone(),st.up);ax.normalize();st.sUp.applyAxisAngle(ax,Math.acos(Math.max(-1,Math.min(1,c)))*(1-Math.exp(-dt*5))).normalize();}}
+  if(st.recenter>0){st.recenter-=dt;if(st.shot||st.flight)st.recenter=0;else{const want=tangent(st.facing.clone(),st.up),k=1-Math.exp(-dt*12);let a=Math.acos(Math.max(-1,Math.min(1,tangent(st.camF.clone(),st.up).dot(want))));if(a>1e-4){const sg=Math.sign(tangent(st.camF.clone(),st.up).cross(want).dot(st.up))||1;st.camF.applyAxisAngle(st.up,sg*a*k);}st.pitch+=(.42-st.pitch)*k;}}
   const cf=tangent(st.camF.clone(),st.sUp),dist=st.flight?14:8;
   const target=st.pos.clone().addScaledVector(st.sUp,1+Math.sin(st.pitch)*dist).addScaledVector(cf,-Math.cos(st.pitch)*dist);
   if(st.opening)openingTick(dt);
