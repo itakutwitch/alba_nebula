@@ -352,8 +352,8 @@ func step(dt: float) -> void:
 	if pl.flat:
 		_flat_phys(pl, prev, dt, want, ctl)
 	else:
-		var d := pos.distance_to(pl.c)
-		var nu := (pos - pl.c).normalized()
+		var d: float = pos.distance_to(pl.c)
+		var nu: Vector3 = (pos - pl.c).normalized()
 		change_up(nu)
 		vt -= nu * vt.dot(nu)
 		if vt.length_squared() > 1e-8:

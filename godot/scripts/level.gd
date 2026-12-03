@@ -178,6 +178,6 @@ func tick(dt: float) -> void:
 				bar.a += bar.sp * dt
 				if bar.node:
 					bar.node.rotation.y = bar.a
-	var star := get_node_or_null("Star")
+	var star = get_node_or_null("Star")
 	if star:
 		star.rotate_y(dt * 2.0)
