@@ -54,6 +54,11 @@ body:has(#dome:not([hidden])) .hint,body:has(#talk:not([hidden])) .hint,body:has
 .help{text-align:left;margin-top:6px}
 .help summary{cursor:pointer;text-align:center;opacity:.8;margin-bottom:8px}
 .missions{display:grid;gap:10px;margin:6px 0 14px}
+.starsel{position:relative;width:min(500px,80vw);height:230px;margin:2px auto 0}#selc{position:absolute;inset:0;width:100%;height:100%;display:block}
+.starsel .missions{position:absolute;inset:0;grid-template-columns:repeat(3,1fr);gap:0;margin:0}
+.pick{background:transparent;border:0;box-shadow:none;color:var(--ink);display:flex;flex-direction:column;justify-content:flex-end;align-items:center;padding:0 4px 4px;min-height:0;border-radius:18px;font:800 16px/1.1 'Baloo 2',sans-serif;opacity:.7;transition:opacity .2s}
+.pick:active{transform:none;box-shadow:none}.pick.sel{opacity:1}.pick:focus-visible{outline:2px solid rgba(255,210,63,.6);outline-offset:-6px}.pick[disabled]{opacity:.35;cursor:default}
+.seldesc{min-height:3.2em;margin:6px auto 12px;max-width:520px;text-align:center;font:600 15px/1.35 'Baloo 2',sans-serif}.seldesc b{display:block;font-size:19px;color:var(--sun)}
 .mission{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;align-items:center;text-align:left;background:rgba(255,255,255,.08);color:var(--ink);border:2px solid rgba(255,255,255,.18);box-shadow:none;border-radius:16px;padding:12px 16px 10px;font-size:19px}
 .mission:active{transform:none;box-shadow:none}
 .mission:focus-visible,.slotmain:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
@@ -82,6 +87,17 @@ body.freecam .hud,body.freecam .touch>button,body.freecam #camc{visibility:hidde
 #whiteout{position:fixed;inset:0;background:#fffaf2;opacity:0;pointer-events:none;transition:opacity 6s ease-in-out;z-index:40}#whiteout.on{opacity:1;pointer-events:auto}
 #thanks{position:fixed;inset:0;z-index:41;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:40px;padding:16px;text-align:center;opacity:0;transition:opacity 3.5s ease}#thanks.on{opacity:1}#thanks[hidden]{display:none}
 #thanks h1{margin:0;font:800 clamp(40px,9vw,96px)/1.1 'Baloo 2',sans-serif;color:#8a6a4a;letter-spacing:.01em}
+#thanks h1{transition:opacity 2.5s ease}#thanks.roll h1{opacity:0}
+#credits{position:fixed;inset:0;overflow:hidden;pointer-events:none;opacity:0;transition:opacity 2.5s ease;-webkit-mask-image:linear-gradient(transparent,#000 14%,#000 86%,transparent);mask-image:linear-gradient(transparent,#000 14%,#000 86%,transparent)}#thanks.roll #credits{opacity:1}
+#croll{position:absolute;left:0;right:0;top:0;padding:0 16px;color:#7a5a3a;font:600 18px/1.4 'Baloo 2',sans-serif;will-change:transform}
+#croll .cbig{font:800 clamp(38px,8vw,72px)/1.1 'Baloo 2',sans-serif;color:#8a6a4a;margin:0 0 6px}#croll .csub{opacity:.75;margin-bottom:90px}
+#croll .crole{font-size:14px;letter-spacing:.14em;text-transform:uppercase;opacity:.65;margin-top:46px}#croll .cname{font-size:22px;font-weight:800}
+#croll .cname.todo{font-style:italic;font-weight:600;opacity:.45}#croll .cend{margin-top:110px;font:800 clamp(28px,5vw,44px)/1.2 'Baloo 2',sans-serif;color:#8a6a4a}
+#creditsbtn{display:block;margin:10px auto 0}
+#intro .card.title{position:relative;padding-top:56px}.langs{position:absolute;top:16px;right:18px;display:flex;gap:8px}
+.flag{width:42px;height:28px;padding:0;border-radius:7px;overflow:hidden;border:2px solid rgba(255,255,255,.25);background:none;cursor:pointer;opacity:.5;transition:opacity .2s,transform .2s,border-color .2s;box-shadow:none}
+.flag svg{display:block;width:100%;height:100%}.flag:hover,.flag:focus-visible{opacity:.85}.flag.on{opacity:1;border-color:#ffd23f;transform:scale(1.08)}
+@media (max-width:480px){#intro .card.title{padding-top:48px}.langs{top:12px;right:12px}.flag{width:34px;height:23px}}
 #thanks button{opacity:0;transition:opacity 2s;font:700 18px 'Baloo 2',sans-serif;padding:12px 28px;border-radius:999px;border:2px solid #c9a880;background:#fff;color:#7a5a3a;cursor:pointer}#thanks.btn button{opacity:1}
 #fade{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;transition:opacity .55s}#fade.on{opacity:1}
 .over{position:fixed;inset:0;display:flex;overflow-y:auto;padding:24px max(16px,5vw);background:radial-gradient(circle at 50% 40%,rgba(11,16,48,.35),rgba(11,16,48,.85))}
@@ -137,17 +153,22 @@ body.cine .hud,body.cine .hint,body.cine .touch,body.cine .toast{opacity:0!impor
 <div id="bosstitle"><small>Gardien de l’étoile du Jardin</small><b>Le Grand Slime</b></div>
 <div id="fade"></div>
 <div id="whiteout"></div>
-<div id="thanks" hidden><h1>Merci d'avoir joué</h1><button id="thanksbtn">Écran titre</button></div>
+<div id="thanks" hidden><h1>Merci d'avoir joué</h1><div id="credits" aria-live="off"><div id="croll"></div></div><button id="thanksbtn">Écran titre</button></div>
 <div id="black"><div id="lifecard"><span class="lname">Alba</span><span id="lifeN">× 4</span><p id="lifemsg"></p></div></div>
 <div class="touch"><div id="stick"><div id="knob"></div></div><button id="jump">Saut</button><button id="spin">Tourne</button><button id="crouch">Accroupi</button><button id="camc" aria-label="Recentrer la caméra">🎥</button></div>
 
 <div class="padtag" id="padtag" hidden>🎮 Manette détectée</div>
 <div class="over" id="intro">
   <div class="card title">
+    <div class="langs" role="group" aria-label="Langue / Language">
+      <button class="flag" data-lang="fr" aria-label="Français" title="Français"><svg viewBox="0 0 3 2" aria-hidden="true"><rect width="1" height="2" fill="#0055a4"/><rect x="1" width="1" height="2" fill="#fff"/><rect x="2" width="1" height="2" fill="#ef4135"/></svg></button>
+      <button class="flag" data-lang="en" aria-label="English" title="English"><svg viewBox="0 0 60 30" aria-hidden="true"><clipPath id="ukc"><path d="M30,15h30v15zv15h-30zh-30v-15zv-15h30z"/></clipPath><rect width="60" height="30" fill="#012169"/><path d="M0,0L60,30M60,0L0,30" stroke="#fff" stroke-width="6"/><path d="M0,0L60,30M60,0L0,30" clip-path="url(#ukc)" stroke="#c8102e" stroke-width="4"/><path d="M30,0v30M0,15h60" stroke="#fff" stroke-width="10"/><path d="M30,0v30M0,15h60" stroke="#c8102e" stroke-width="6"/></svg></button>
+    </div>
     <h1 class="logo">Alba <b>Nebula</b></h1>
     <p class="tag">Choisis un fichier de sauvegarde</p>
     <div class="slots" id="slots"></div>
     <div class="slotmsg" id="slotmsg" aria-live="polite"></div>
+    <button class="mini" id="creditsbtn">Crédits</button>
     <details class="help"><summary>Commandes</summary>
     <div class="keys">
       <kbd class="desk">ZQSD</kbd><span class="desk">ou WASD ou flèches pour courir</span>
@@ -167,7 +188,8 @@ body.cine .hud,body.cine .hint,body.cine .touch,body.cine .toast{opacity:0!impor
   <div class="card title">
     <h1 id="dometitle">Galaxie</h1>
     <p class="tag">Choisis une étoile</p>
-    <div class="missions" id="missions"></div>
+    <div class="starsel"><canvas id="selc"></canvas><div class="missions" id="missions"></div></div>
+    <p class="seldesc" id="seldesc"></p>
     <button class="mini" id="domeback">Retour au vaisseau</button>
   </div>
 </div>
@@ -200,6 +222,116 @@ body.cine .hud,body.cine .hint,body.cine .touch,body.cine .toast{opacity:0!impor
 <script>
 {
 const $=id=>document.getElementById(id);
+// ---- languages: French (the original) and English. Every text of the game is written in French in the code;
+// in English, the page's texts are swapped on the fly with the table below (dialogues when they open).
+let LANG=(()=>{try{return localStorage.getItem('alba-lang')==='en'?'en':'fr';}catch(e){return 'fr';}})();
+const L=(fr,en)=>LANG==='en'?en:fr;
+const EN_RAW={
+  // title screen
+  'Choisis un fichier de sauvegarde':'Choose a save file','Crédits':'Credits','Commandes':'Controls','Nouvelle partie':'New game',
+  'Copier':'Copy','Effacer':'Erase','Annuler':'Cancel','Oui, effacer':'Yes, erase','Oui, remplacer':'Yes, replace',
+  'ou WASD ou flèches pour courir':'or WASD or the arrow keys to run',
+  'pour sauter. Saute dès la réception pour un double puis un triple saut':'to jump. Jump again as you land for a double, then a triple jump',
+  "s'accroupir. En courant + saut : saut en longueur. À l'arrêt + saut : saut arrière":'crouch. Running + jump: long jump. Standing still + jump: backflip',
+  'E / Maj':'E / Shift',"tournoyer : repousse les slimes, et en l'air te relance un peu plus haut":'spin: knocks slimes away, and in the air lifts you a little higher',
+  'menu pause : style, musique, retour sur le Comet ou au menu principal':'pause menu: style, music, back to the Comet or to the main menu',
+  'Souris':'Mouse','clic glissé pour tourner la caméra':'click and drag to turn the camera','Gauche':'Left','joystick pour courir':'joystick to run','Droite':'Right',
+  'boutons Saut et Tourne, glisse ailleurs pour la caméra':'Jump and Spin buttons, swipe elsewhere for the camera','Étoile propulseur':'Launch star',
+  "tournoie dedans pour t'envoler. Dorée : retour au vaisseau. Sur le vaisseau, entre dans un dôme pour choisir une étoile":'spin inside it to fly off. Golden: back to the ship. On the ship, go up to a dome to choose a star',
+  // HUD and hints
+  'Planète Prairie':'Prairie Planet','ZQSD':'WASD','bouger':'move','sauter':'jump','tournoyer':'spin',"s'accroupir":'crouch','menu':'menu','Souris : caméra':'Mouse: camera',
+  'Espace':'Space','Entrée':'Enter','Échap':'Esc','×2 passer':'×2 to skip','Touche 2 fois pour passer':'Tap twice to skip','Saut':'Jump','Tourne':'Spin','Accroupi':'Crouch',
+  'parler à Lyra':'talk to Lyra','prendre la plume':'take the feather','lire le petit guide':'read the little guide','choisir une étoile':'choose a star','regarder dans le télescope':'look through the telescope',
+  'Recentrer la caméra':'Recenter the camera','🎮 Manette détectée':'🎮 Controller detected','Étoile !':'Star!','Étoile obtenue !':'Star collected!',
+  'Hyperespace…':'Hyperspace…','En vol…':'Flying…','Partie terminée… retour au vaisseau':'Game over… back to the ship',
+  // dome menu
+  'Galaxie':'Galaxy','Choisis une étoile':'Choose a star','Retour au vaisseau':'Back to the ship',
+  // pause and options
+  'Reprendre':'Resume','Retour sur le Comet':'Back to the Comet','Menu principal':'Main menu','Son':'Sound','♪ Musique':'♪ Music',
+  '♪ Musique : oui':'♪ Music: on','♪ Musique : coupée':'♪ Music: off','Volume musique':'Music volume','Volume des effets':'Effects volume',
+  'Baisser la musique':'Lower the music','Monter la musique':'Raise the music','Baisser les effets':'Lower the effects','Monter les effets':'Raise the effects',
+  'Image et caméra':'Picture and camera','Ombres : oui':'Shadows: on','Ombres : non':'Shadows: off','Caméra libre':'Free camera','Zoom par défaut':'Default zoom',
+  'Touches et manette':'Keys and controller','Retour':'Back','ou':'or','pour reprendre':'to resume','pour revenir':'to go back',
+  'Touches':'Keys','Clique sur une touche ou un bouton de manette, puis appuie sur le nouveau.':'Click a key or a controller button, then press the new one.',
+  'Réinitialiser':'Reset','Appuie…':'Press…','Avancer':'Forward','Reculer':'Backward','Aller à gauche':'Go left','Aller à droite':'Go right','Sauter':'Jump','parler':'talk',
+  'Tournoyer':'Spin','S’accroupir':'Crouch','Menu pause':'Pause menu',
+  // ending
+  "Merci d'avoir joué":'Thank you for playing','Écran titre':'Title screen','Toutes les':'All the','étoiles':'stars','Bravo.':'Well done.',
+  'Une histoire parmi les étoiles':'A story among the stars','Une création de':'Created by','Direction du jeu':'Game direction','Histoire et personnages':'Story and characters',
+  'Conception des niveaux':'Level design','Programmation':'Programming','Modèle 3D d’Alba':'Alba’s 3D model','Musique et sons':'Music and sound',
+  'Graphismes et décors':'Graphics and scenery','Testeurs et testeuses':'Playtesters','Remerciements':'Special thanks','Moteur 3D':'3D engine','Modélisation':'Modeling',
+  'three.js (licence MIT)':'three.js (MIT license)','À compléter':'To be filled in',
+  // places
+  'Vaisseau mère':'Mothership','Le Champ de fleurs':'The Flower Field','La forêt':'The Forest','Lune Perchée':'Perched Moon','Terrier royal':'Royal Burrow',
+  'Astre A':'Orb A','Astre B':'Orb B','Astre C':'Orb C','Galaxie du Jardin':'Garden Galaxy','Le sentier des nuages':'The Cloud Path','Sentier des nuages':'Cloud Path',
+  'La lune Perchée':'The Perched Moon','Jardin suspendu':'Hanging Garden','Le Grand Slime':'The Great Slime','Grand Slime':'Great Slime','Pont du bas':'Lower Bridge','Pont du haut':'Upper Bridge',
+  'Arène du Slime':'Slime Arena','Galaxie du Givre':'Frost Galaxy','Le pic de cristal':'The Crystal Peak','Pic de cristal':'Crystal Peak','Le Caillou perdu':'The Lost Pebble',
+  'Escalier de glace':'Ice Stairway','La Reine Taupe':'The Mole Queen','Reine Taupe':'Mole Queen','La forge':'The Forge','La Forteresse':'The Fortress','Les remparts':'The Ramparts',
+  'La cour renversée':'The Upside-Down Courtyard','La cour':'The Courtyard','Le plafond':'The Ceiling','Le Chevalier d’Ombre':'The Shadow Knight','Chevalier d’Ombre':'Shadow Knight',
+  'La grande tour':'The Great Tower','Sommet de la tour':'Tower Top','La Voie des Astres':'The Starway','Le Seuil':'The Threshold','Le Pont des Astres':'The Star Bridge',
+  'Le Ciel renversé':'The Upside-Down Sky','Le Sommet des Étoiles':'The Summit of Stars','Braise':'Ember','Caillou':'Pebble','Donjon':'Keep','Givre':'Frost','Pont':'Bridge',
+  'Tourbillon':'Whirl','Petit guide':'Little guide','Astres':'Starway','Forteresse':'Fortress','Jardin':'Garden',
+  'Gardien de l’étoile du Jardin':'Guardian of the Garden star','Gardienne de l’étoile du Givre':'Guardian of the Frost star','Seigneur de la Forteresse':'Lord of the Fortress',
+  // mission descriptions
+  "Des îles flottantes au-dessus du vide jusqu'à la planète Dune.":'Floating islands above the void, all the way to planet Dune.',
+  'Grimpe le jardin suspendu, puis attrape la petite lune.':'Climb the hanging garden, then catch the little moon.',
+  'Traverse le pont renversé, puis affronte le Grand Slime qui garde la dernière étoile.':'Cross the upside-down bridge, then face the Great Slime guarding the last star.',
+  'Glace, plateforme mobile et pont glissant, puis la planète Givre.':'Ice, a moving platform and a slippery bridge, then planet Frost.',
+  "L'escalier de glace mène au petit Caillou, gardé par des slimes.":'The ice stairway leads to little Pebble, guarded by slimes.',
+  'Traverse la forge, puis affronte la Reine Taupe sur son grand terrier glacé.':'Cross the forge, then face the Mole Queen on her great frozen burrow.',
+  "Longe les remparts hérissés de pièges jusqu'au donjon flottant.":'Follow the trap-covered ramparts to the floating keep.',
+  "Marche au plafond de la cour pour éviter les pièges, puis grimpe jusqu'à l'étoile.":'Walk on the courtyard ceiling to avoid the traps, then climb up to the star.',
+  "Escalade la grande tour par ses corniches, puis affronte le Chevalier d'Ombre à son sommet.":'Climb the great tower by its ledges, then face the Shadow Knight at the top.',
+  'Le chemin secret vu dans le télescope : une ascension sans fin vers les étoiles.':'The secret path seen through the telescope: an endless climb toward the stars.',
+  // dialogues
+  'Oh ! Tu es réveillée ? N’aie pas peur… Tu es tombée du ciel dans un grand éclair de lumière, juste là, sur le pont.':'Oh! You’re awake? Don’t be scared… You fell from the sky in a great flash of light, right there, on the deck.',
+  'Je m’appelle Lyra, et voici mon vaisseau, le Comet. Tu es bien loin de chez toi… Tu viens de la Terre, n’est-ce pas ?':'My name is Lyra, and this is my ship, the Comet. You’re very far from home… You come from Earth, don’t you?',
+  'L’étoile filante que tu as vue, c’était une étoile du Comet. Elles se sont dispersées dans les nébuleuses, et en passant près de la Terre, l’une d’elles t’a emportée jusqu’ici.':'The shooting star you saw was one of the Comet’s stars. They scattered across the nebulas, and as one of them passed close to Earth, it carried you all the way here.',
+  'Sans ses étoiles, le Comet ne peut plus voler. Si tu m’aides à les retrouver, je te promets de te ramener chez toi.':'Without its stars, the Comet can’t fly anymore. If you help me find them, I promise I’ll take you back home.',
+  'Va dans le dôme vert, là-bas. Tu y trouveras certainement la première !':'Go to the green dome, over there. I’m sure you’ll find the first one inside!',
+  'Bienvenue sur mon vaisseau !':'Welcome aboard my ship!',
+  'Grâce à ton courage, une nouvelle nébuleuse est accessible. Fais attention à toi.':'Thanks to your courage, a new nebula is open. Take care of yourself.',
+  'Tu as vaincu la Reine Taupe ! Le dernier dôme s’est ouvert, tout en haut du Comet. Il mène à une forteresse… Fais très attention à toi.':'You defeated the Mole Queen! The last dome has opened, at the very top of the Comet. It leads to a fortress… Please be very careful.',
+  'Tu as vaincu le Chevalier d’Ombre ! Le Comet a assez de carburant pour repartir… Tu vois le vieux télescope, à la proue ? On dit qu’il s’éveille à la lumière des étoiles vertes, cachées une par niveau. Va lui jeter un œil !':'You defeated the Shadow Knight! The Comet has enough fuel to fly again… See the old telescope at the bow? They say it wakes up in the light of the green stars, one hidden in each level. Go take a look!',
+  'Les neuf étoiles vertes ! Tu les as toutes trouvées… Regarde la proue : le vieux télescope s’est mis à briller. Va voir ce qu’il montre !':'All nine green stars! You found every one of them… Look at the bow: the old telescope has started to glow. Go see what it shows!',
+  'Le télescope reste tout sombre… Il ne s’allume qu’à la lumière des étoiles vertes.':'The telescope stays completely dark… It only lights up in the glow of the green stars.',
+  'On raconte qu’il y en a une dans chaque niveau, depuis que le Chevalier est tombé. Elles flottent là où personne n’ose aller : au-dessus du vide, ou tout là-haut dans le ciel.':'They say there’s one in every level, ever since the Knight fell. They float where no one dares to go: above the void, or way up high in the sky.',
+  'Il faudra du courage… et tes meilleurs sauts. Tends l’oreille : près d’elles, on entend tinter de petites clochettes.':'You’ll need courage… and your best jumps. Listen closely: near them, you can hear little bells chiming.',
+  'Tu n’en as encore trouvé aucune. Bonne chasse !':'You haven’t found any yet. Happy hunting!',
+  'Ce vieux télescope ne montre que des étoiles très lointaines… Reviens plus tard, qui sait ?':'This old telescope only shows very distant stars… Come back later, who knows?',
+  'Quoi ?! Une constellation que je n’avais jamais vue… Elle dessine un chemin qui monte jusqu’aux étoiles.':'What?! A constellation I’ve never seen before… It draws a path that climbs all the way up to the stars.',
+  'C’est très haut, et le chemin a l’air dangereux. Accroche-toi bien, Alba !':'It’s very high, and the path looks dangerous. Hold on tight, Alba!',
+  'Bonjour Alba… tu me reconnais ?':'Hello Alba… do you recognize me?',
+};
+// texts made of pieces (numbers, names…)
+const EN_RX=[
+  [/^Étoile (\d+)$/,'Star $1'],[/^Fichier (\d+)$/,'File $1'],[/^Style : (.+)$/,'Style: $1'],
+  [/^Récupère d’abord l’étoile (\d+)\.$/,'Get star $1 first.'],
+  [/^Étoile (\d+) \(verrouillée\)$/,'Star $1 (locked)'],
+  [/^Étoile (\d+) : (.+?)( \(obtenue\))?$/,(m,n,name,got)=>'Star '+n+': '+trCore(name)+(got?' (collected)':'')],
+  [/^Copier le fichier (\d+) vers quel fichier \?$/,'Copy file $1 to which file?'],
+  [/^Effacer le fichier (\d+) \? Cette action est définitive\.$/,'Erase file $1? This cannot be undone.'],
+  [/^Remplacer le fichier (\d+) par une copie du fichier (\d+) \?$/,'Replace file $1 with a copy of file $2?'],
+  [/^Les (\d+) étoiles de toutes les galaxies en (.+)\. Tu peux faire mieux \?$/,'All $1 stars of every galaxy in $2. Can you do better?'],
+];
+const nrm=s=>s.replace(/[’‘]/g,"'").replace(/\s+/g,' ');
+const EN={};for(const k in EN_RAW)EN[nrm(k)]=EN_RAW[k];
+function trCore(c){let r=EN[nrm(c)];if(r!=null)return r;for(const [rx,rep] of EN_RX)if(rx.test(c))return c.replace(rx,rep);
+  if(c.includes(' · ')){const parts=c.split(' · '),out=parts.map(trCore);if(out.some((x,i)=>x!==parts[i]))return out.join(' · ');}return c;}
+function tr(s){if(LANG!=='en'||!s||typeof s!=='string')return s;const m=s.match(/^(\s*)([\s\S]*?)(\s*)$/);if(!m[2])return s;const r=trCore(m[2]);return r===m[2]?s:m[1]+r+m[3];}
+// the page: each text node keeps its French source, so the language can be switched back and forth at any time
+const TXT=new WeakMap(),ATR=new WeakMap(),TR_ATTRS=['aria-label','title'];
+function trText(n){const v=n.nodeValue;let rec=TXT.get(n);if(!rec||v!==rec.out){rec={src:v};TXT.set(n,rec);}const out=tr(rec.src);rec.out=out;if(out!==v)n.nodeValue=out;}
+function trAttrs(el){for(const a of TR_ATTRS){if(!el.hasAttribute(a))continue;const v=el.getAttribute(a);let m=ATR.get(el);if(!m){m={};ATR.set(el,m);}
+  let rec=m[a];if(!rec||v!==rec.out){rec={src:v};m[a]=rec;}const out=tr(rec.src);rec.out=out;if(out!==v)el.setAttribute(a,out);}}
+function trTree(root){if(root.nodeType===3){trText(root);return;}if(root.nodeType!==1||/^(SCRIPT|STYLE|CANVAS|svg)$/i.test(root.nodeName))return;trAttrs(root);
+  const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT|NodeFilter.SHOW_ELEMENT,{acceptNode:n=>n.nodeType===1&&/^(SCRIPT|STYLE)$/.test(n.nodeName)?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT});
+  let n;while((n=w.nextNode())){if(n.nodeType===3)trText(n);else trAttrs(n);}}
+new MutationObserver(ms=>{for(const m of ms){if(m.type==='characterData')trText(m.target);else if(m.type==='attributes')trAttrs(m.target);else m.addedNodes.forEach(trTree);}})
+  .observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:TR_ATTRS});
+function setLang(l){LANG=l==='en'?'en':'fr';try{localStorage.setItem('alba-lang',LANG);}catch(e){}document.documentElement.lang=LANG;trTree(document.body);
+  document.querySelectorAll('.flag').forEach(b=>{const on=b.dataset.lang===LANG;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on?'true':'false');});}
+document.documentElement.lang=LANG;
 const V=THREE.Vector3, Y=new V(0,1,0);
 // star path for the HUD icon
 {let d='';for(let i=0;i<10;i++){const r=i%2?.42:.95,a=i/10*Math.PI*2-Math.PI/2;d+=(i?'L':'M')+(Math.cos(a)*r).toFixed(3)+' '+(Math.sin(a)*r).toFixed(3);}$('sp').setAttribute('d',d+'Z');}
@@ -1538,9 +1670,9 @@ function remap(){RT={};BL=new Set();ACTIONS.forEach(([a,,def])=>{const k=keyOf(a
   document.querySelectorAll('.kjump').forEach(el=>el.textContent=keyName(keyOf('jump')));}
 // show the real letter printed on the player's keyboard (AZERTY shows Z Q S D instead of W A S D)
 let LAYOUT=null;try{navigator.keyboard&&navigator.keyboard.getLayoutMap&&navigator.keyboard.getLayoutMap().then(m=>{LAYOUT=m;try{remap();}catch(e){}}).catch(()=>{});}catch(e){}
-function keyName(c){if(LAYOUT&&/^(Key|Digit)/.test(c)&&LAYOUT.get(c))return LAYOUT.get(c).toUpperCase();const M={Space:'Espace',Enter:'Entrée',NumpadEnter:'Entrée',Escape:'Échap',ShiftLeft:'Maj',ShiftRight:'Maj droite',ControlLeft:'Ctrl',ControlRight:'Ctrl droit',
-  AltLeft:'Alt',AltRight:'Alt Gr',Tab:'Tab',Backspace:'Retour',ArrowUp:'↑',ArrowDown:'↓',ArrowLeft:'←',ArrowRight:'→'};
-  return M[c]||(c.startsWith('Key')?c.slice(3):c.startsWith('Digit')?c.slice(5):c.startsWith('Numpad')?'Pavé '+c.slice(6):c);}
+function keyName(c){if(LAYOUT&&/^(Key|Digit)/.test(c)&&LAYOUT.get(c))return LAYOUT.get(c).toUpperCase();const en=LANG==='en',M={Space:en?'Space':'Espace',Enter:en?'Enter':'Entrée',NumpadEnter:en?'Enter':'Entrée',Escape:en?'Esc':'Échap',ShiftLeft:en?'Shift':'Maj',ShiftRight:en?'Right Shift':'Maj droite',ControlLeft:'Ctrl',ControlRight:en?'Right Ctrl':'Ctrl droit',
+  AltLeft:'Alt',AltRight:'Alt Gr',Tab:'Tab',Backspace:en?'Backspace':'Retour',ArrowUp:'↑',ArrowDown:'↓',ArrowLeft:'←',ArrowRight:'→'};
+  return M[c]||(c.startsWith('Key')?c.slice(3):c.startsWith('Digit')?c.slice(5):c.startsWith('Numpad')?L('Pavé ','Num ')+c.slice(6):c);}
 function synth(type,code){const ev=new KeyboardEvent(type,{code,key:code,bubbles:true,cancelable:true});ev.__alba=true;(document.activeElement||document.body).dispatchEvent(ev);}
 ['keydown','keyup'].forEach(type=>addEventListener(type,e=>{if(e.__alba)return;
   if(rebinding){if(type==='keydown'){e.preventDefault();e.stopImmediatePropagation();if(rebinding.pad)return;if(e.code!=='Escape')setKey(rebinding.a,e.code);rebinding=null;renderBinds();}return;}
@@ -1568,6 +1700,10 @@ function padLoop(){requestAnimationFrame(padLoop);
   $('padtag').hidden=!gp;if(!gp){padPrev=[];padZoom=0;return;}
   const pr=i=>!!(gp.buttons[i]&&(gp.buttons[i].pressed||gp.buttons[i].value>.5)),now=gp.buttons.map((_,i)=>pr(i)),down=i=>now[i]&&!padPrev[i],up=i=>!now[i]&&padPrev[i];
   if(rebinding&&rebinding.pad){const i=now.findIndex((v,k)=>v&&!padPrev[k]);if(i>=0&&performance.now()-rebinding.t>200){setPad(rebinding.a,i);rebinding=null;renderBinds();}padPrev=now;return;}
+  // end credits (after the epilogue or from the title screen): holding jump speeds the roll, jump or A/B on « Écran titre » goes back
+  if(!$('thanks').hidden){const th=$('thanks');if(CR)CR.padFast=now[padOf('jump')]||now[0];
+    if(th.classList.contains('btn')&&(down(padOf('jump'))||down(0)||down(1)||down(padOf('pause')))){document.body.classList.add('padnav');$('thanksbtn').click();}
+    padPrev=now;return;}
   const ov=menuOverlay(),ax=gp.axes||[],dz=v=>Math.abs(v)>.22?v:0,lx=dz(ax[0]||0),ly=dz(ax[1]||0),rx=dz(ax[2]||0),ry=dz(ax[3]||0);
   if(ov&&!st.talk){padZoom=0;// menu navigation
     if(stick.id==null){stick.x=0;stick.y=0;}
@@ -1737,7 +1873,16 @@ const npc=(()=>{const keep={body,arms,feet,tail,faceRig,headRef};
     const d=new THREE.Mesh(new THREE.SphereGeometry(.012+Math.random()*.01,6,4),dot(i%3?0xffffff:0xffe27a));d.position.set(Math.sin(th)*Math.sin(ph)*R*1.05,.1+Math.cos(th)*R,Math.sin(th)*Math.cos(ph)*R*1.05);o.head.add(d);}
   // a tiny crescent moon floating over her shoulder
   const moon=new THREE.Mesh(new THREE.TorusGeometry(.09,.03,8,20,Math.PI*1.3),new THREE.MeshStandardMaterial({color:0xffe9a0,emissive:0x9a7a10}));moon.position.set(.38,1.75,0);b.add(moon);o.moon=moon;
+  // her force field: a round bubble, invisible until Alba lands on her head; a soft rim glow and a few drifting hexes of light
+  const shM=new THREE.ShaderMaterial({transparent:true,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending,uniforms:{a:{value:0},t:{value:0},hit:{value:new THREE.Vector3(0,1,0)}},
+    vertexShader:'varying vec3 vN,vV,vP;void main(){vP=normalize(position);vec4 mv=modelViewMatrix*vec4(position,1.);vN=normalize(normalMatrix*normal);vV=normalize(-mv.xyz);gl_Position=projectionMatrix*mv;}',
+    fragmentShader:'uniform float a,t;uniform vec3 hit;varying vec3 vN,vV,vP;void main(){float f=pow(1.-abs(dot(vN,vV)),2.2);float d=acos(clamp(dot(vP,hit),-1.,1.));float ring=exp(-pow((d-t*2.6)*5.,2.))*(1.-clamp(t,0.,1.));'+
+    'vec2 q=vec2(atan(vP.z,vP.x)*3.,vP.y*5.);float hx=smoothstep(.42,.5,abs(fract(q.x+.5*floor(q.y))-.5)+abs(fract(q.y)-.5)*.6);vec3 c=mix(vec3(.55,.8,1.),vec3(1.,.9,.6),ring);'+
+    'gl_FragColor=vec4(c*(f*.75+.06+hx*.08+ring*.9)*a,1.);}'});
+  const sh=new THREE.Mesh(new THREE.SphereGeometry(1.15,40,24),shM);sh.position.y=.95;sh.visible=false;sh.renderOrder=5;g.add(sh);o.shield=sh;o.shT=0;
   g.visible=false;scene.add(g);return o;})();
+// a magic chime for the shield: a quick sparkling arpeggio over a soft low hum
+function shieldSound(){beep(180,240,.5,'sine',.06);[1320,1760,2093,2637].forEach((f,i)=>setTimeout(()=>beep(f,f*1.02,.35,'sine',.045),i*55));setTimeout(()=>beep(2400,3200,.25,'sine',.02),260);}
 // the mysterious girl at the end: same model as Alba, hair and clothes in warm browns, round glasses
 const EPI_S={name:'???',eye:0x8a5a2a,dress:0xa47850,dressE:0x2c1a0c,hairC:0x6e4428,hairE:0x221208,hoodC:0x7c5436,hoodE:0x24160a,bandC:0xe0b070,bandE:0x5a3a10,owlEye:0xe8c080,beak:0xc09060,beakE:0x40261a,gem:0xf0c890,gemE:0x6a4a20,hood:true};
 const npc2=(()=>{const keep={body,arms,feet,tail,faceRig,headRef};
@@ -1794,7 +1939,7 @@ function enterLevel(id){
 }
 const scopeOpen=()=>greenGot()>=GREEN_N;
 function useScope(){const back=()=>{st.facing.set(0,0,1);};
-  if(!scopeOpen()){if(gotIn('fort').includes(2)){const n=greenGot();openTalk(['Le télescope reste tout sombre… Il ne s’allume qu’à la lumière des étoiles vertes.','On raconte qu’il y en a une dans chaque niveau, depuis que le Chevalier est tombé. Elles flottent là où personne n’ose aller : au-dessus du vide, ou tout là-haut dans le ciel.','Il faudra du courage… et tes meilleurs sauts. Tends l’oreille : près d’elles, on entend tinter de petites clochettes.',n?'Tu en as déjà trouvé '+n+' sur '+GREEN_N+'. Continue !':'Tu n’en as encore trouvé aucune. Bonne chasse !']);}
+  if(!scopeOpen()){if(gotIn('fort').includes(2)){const n=greenGot();openTalk(['Le télescope reste tout sombre… Il ne s’allume qu’à la lumière des étoiles vertes.','On raconte qu’il y en a une dans chaque niveau, depuis que le Chevalier est tombé. Elles flottent là où personne n’ose aller : au-dessus du vide, ou tout là-haut dans le ciel.','Il faudra du courage… et tes meilleurs sauts. Tends l’oreille : près d’elles, on entend tinter de petites clochettes.',n?L('Tu en as déjà trouvé '+n+' sur '+GREEN_N+'. Continue !','You’ve already found '+n+' of '+GREEN_N+'. Keep going!'):'Tu n’en as encore trouvé aucune. Bonne chasse !']);}
     else openTalk('Ce vieux télescope ne montre que des étoiles très lointaines… Reviens plus tard, qui sait ?');back();return;}
   openTalk(['Quoi ?! Une constellation que je n’avais jamais vue… Elle dessine un chemin qui monte jusqu’aux étoiles.','C’est très haut, et le chemin a l’air dangereux. Accroche-toi bien, Alba !']);back();st.talk.then=()=>warp('cosmos:0',null);}
 // ---- brown feather (unlocked by the secret level): on the floating garden of the hub; take it to fly for 40 s, only on the Comet
@@ -2201,6 +2346,16 @@ function update(dt){
       if(Math.random()<dt*3)emit(npc.g.position.clone().add(new V((Math.random()-.5)*.8,1.9+Math.random()*.3,(Math.random()-.5)*.8)),new V(0,.9,0),.9,0xffe27a,.7,.5);}
     else{npc.body.position.y=0;npc.body.rotation.z=0;{const bs=npc.head.userData.base;if(bs)npc.head.rotation.set(bs.x,bs.y,bs.z);}npc.arms[1].rotation.x=0;npc.arms[0].rotation.x=0;}
     npc.moon.position.y=1.75+Math.sin(tt*1.6)*.06;npc.moon.rotation.y=tt*.8;
+    // Alba can bounce on Lyra: when she comes down on top of her, a round force field shows up around Lyra and throws her back up
+    {const sh=npc.shield,cy=np.y+sh.position.y,R=1.15,rel=new V(st.pos.x-np.x,st.pos.y-cy,st.pos.z-np.z),rd=rel.length();
+      if(!st.grounded&&st.vr<0&&rel.y>.35&&rd<R+.1&&!st.talk){const n=rel.clone().normalize();st.pos.set(np.x,cy,np.z).addScaledVector(n,R+.1);
+        st.vr=Math.max(14,-st.vr*.8);st.jumpN=0;st.airSpun=false;st.boing=1;if(st.vt){const out=new V(n.x,0,n.z);if(out.lengthSq()>1e-4)st.vt.addScaledVector(out.normalize(),2.5);}
+        npc.shT=1;sh.material.uniforms.hit.value.copy(n);shieldSound();
+        for(let i=0;i<14;i++){const d=new V(Math.random()-.5,Math.random()*.6,Math.random()-.5).normalize();emit(new V(np.x,cy,np.z).addScaledVector(d,R),d.multiplyScalar(1.2),.7,i%3?0xaee0ff:0xffe27a,.5,.4);}}
+      // walking into her just pushes Alba gently aside
+      else if(rel.y<.6&&Math.hypot(rel.x,rel.z)<.6){const h=Math.hypot(rel.x,rel.z)||1e-3;st.pos.x=np.x+rel.x/h*.6;st.pos.z=np.z+rel.z/h*.6;}
+      if(npc.shT>0){npc.shT=Math.max(0,npc.shT-dt/1.1);const u=1-npc.shT;sh.visible=true;sh.scale.setScalar(.88+.12*Math.min(1,u*5)+.03*Math.sin(u*Math.PI*3)*npc.shT);
+        sh.material.uniforms.a.value=Math.min(1,u*8)*Math.pow(npc.shT,.7);sh.material.uniforms.t.value=u;}else sh.visible=false;}
     if(npc.rig){const A=npc.rig.an,kk=Math.min(1,dt*6);A.clk=(A.clk||0)+dt;A.idleT=A.clk;A.t=tt;A.idle=1;
       A.talkW=lerpK(A.talkW||0,st.talk&&dist<6?1:0,kk);A.laughW=lerpK(A.laughW||0,npc.amuse>0?1:0,kk*1.5);
       // she waves when Alba comes near, then goes on with her little routines when left alone
@@ -2280,6 +2435,7 @@ function update(dt){
 let last=performance.now();
 function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;if(!st.pause)update(dt);else if(st.freeCam)freeCamTick(dt);
   for(const R of RIGS)poseRig(R);
+  if(st.menu)selTick(dt);
   shadeTick(dt,st.freeCam&&st.fc?st.fc.pos.clone().addScaledVector(camera.getWorldDirection(new V()),12):st.pos);
   if(!st.started){// title screen: only the starry sky and the ringed giant, slowly drifting
     const hid=[];scene.children.forEach(c=>{if(!bgKeep.has(c)&&!c.isLight&&c.visible){hid.push(c);c.visible=false;}});
@@ -2506,7 +2662,29 @@ const music=(()=>{let on=true,cur='valse',out=null,rev=null,noise=null,timer=nul
       [0,2].forEach(b=>timp(t+b*B,c[0],.1));[1,3].forEach(b=>hit(t+b*B,.06,.16,'bandpass',1800,.8));
       for(let k=0;k<8;k++)hit(t+k*B/2+B/4,.012,.05,'highpass',8000);
       if(bar===7)for(let k=0;k<6;k++)pluck(t+2*B+k*B/3,c[1]+12+k*2,.02+k*.005,.6,2);}};
-  const TR={epique:E,douce:W,valse:VA,boss:BO,fort:FT,finale:FI,cosmos:CO,champ:CH,envol:EN};
+  // ---- end credits: warm and nostalgic, F major, 76 bpm. Soft piano, strings, a flute that sings the theme,
+  // a cello answering on the second pass: the journey looked back on, gently.
+  const kF=[41,65,69,72],kCE=[40,64,67,72],kDm=[38,65,69,74],kBb=[34,65,70,74],kFA=[45,65,69,72],kGm=[43,67,70,74],kC=[36,64,67,72],kCs=[36,65,67,72],kAm=[45,64,69,72];
+  const CR_={unit:4*60/76,beat:60/76,
+    CH:[kF,kCE,kDm,kBb, kFA,kGm,kC,kCs, kBb,kC,kAm,kDm, kGm,kC,kF,kF],
+    MEL:[[[0,72,1.5],[1.5,74,.5],[2,77,2]],[[0,76,2],[2,72,2]],[[0,74,1],[1,77,1],[2,81,2]],[[0,79,3],[3,77,1]],
+         [[0,77,1.5],[1.5,76,.5],[2,74,1],[3,72,1]],[[0,74,2],[2,70,1],[3,74,1]],[[0,72,4]],[[0,72,2],[2,79,2]],
+         [[0,77,1.5],[1.5,79,.5],[2,81,2]],[[0,79,2],[2,76,2]],[[0,76,1],[1,77,1],[2,79,1],[3,84,1]],[[0,81,3],[3,77,1]],
+         [[0,79,1.5],[1.5,77,.5],[2,74,2]],[[0,76,2],[2,79,2]],[[0,77,4]],[[0,77,3]]],
+    play(i,t){const B=this.beat,bar=i%16,loop=Math.floor(i/16),c=this.CH[bar];
+      // string bed, slow swell
+      c.slice(1).forEach((m,k)=>[-5,5].forEach(d=>voice(t,4*B,m-12,'sawtooth',.009,1,1,1000+k*120,1,d)));
+      // round low bass
+      voice(t,2*B,c[0],'triangle',.05,.03,.5,450,1);voice(t+2*B,2*B,c[0]+7,'triangle',.035,.03,.5,450,1);
+      // piano: broken chord in eighths
+      const br=[c[0]+12,c[1],c[2],c[3],c[2]+12,c[3],c[2],c[1]];br.forEach((m,k)=>pluck(t+k*B/2,m,k?.028:.045,1.8,2));
+      // melody: piano alone the first time, then the flute sings it with a cello below
+      this.MEL[bar].forEach(([b,m,l])=>{const tt=t+b*B,d=l*B*.95;pluck(tt,m+12,.055,2.4,3);
+        if(loop%2===1){voice(tt,d,m,'triangle',.04,.1,.5,2600,1,-3);voice(tt,d,m,'sine',.025,.12,.5,3000,1,3);voice(tt,d,m-24,'sawtooth',.012,.15,.5,700,1);}});
+      // a bell to start each phrase, a harp rising into the second half
+      if(bar%4===0)pluck(t,c[1]+24,.03,3,4);
+      if(bar===7||bar===15){const ns=[];for(let o=0;o<2;o++)c.slice(1).forEach(m=>ns.push(m+o*12));ns.forEach((m,k)=>pluck(t+2*B+k*B*2/ns.length,m+12,.03,1.4,2));}}};
+  const TR={epique:E,douce:W,valse:VA,boss:BO,fort:FT,finale:FI,cosmos:CO,champ:CH,envol:EN,credits:CR_};
   function mkBus(){const dry=ac.createGain(),wet=ac.createGain();dry.gain.value=0;wet.gain.value=0;dry.connect(out);wet.connect(rev);return {dry,wet};}
   function fade(b,v,sec){[b.dry,b.wet].forEach(g=>{g.gain.cancelScheduledValues(ac.currentTime);g.gain.setValueAtTime(g.gain.value,ac.currentTime);g.gain.linearRampToValueAtTime(v,ac.currentTime+sec);});}
   function tick(){if(!ac||!on||!playing)return;const tr=TR[playing];while(next<ac.currentTime+.35){tr.play(step,next);next+=tr.unit;step++;}}
@@ -2671,13 +2849,63 @@ function epiTick(dt){const n=npc2,np=n.g.position,tt=performance.now()/1000,f=n.
   if(e.ph==='talk'){if(st.talk){if(st.talk.i>=st.talk.text.length){e.hold=(e.hold||0)+dt;if(e.hold>3.2)closeTalk();}}
     else{e.ph='white';e.w=t;$('whiteout').classList.add('on');music.duck(true,7);}}
   if(e.ph==='white'){st.shot.pos.y+=dt*.12;
-    if(t-e.w>6.5&&!e.msg){e.msg=true;st.done=true;$('thanks').hidden=false;requestAnimationFrame(()=>$('thanks').classList.add('on'));}
-    if(t-e.w>11&&!e.btn){e.btn=true;$('thanks').classList.add('btn');setTimeout(()=>$('thanksbtn').focus(),400);}}}
-$('thanksbtn').addEventListener('click',()=>{$('thanks').classList.remove('on','btn');$('thanks').hidden=true;$('whiteout').classList.remove('on');st.epi=null;st.cine=false;st.shot=null;st.done=false;document.body.classList.remove('cine');music.duck(false);toTitle();});
+    if(t-e.w>6.5&&!e.msg){e.msg=true;st.done=true;$('thanks').hidden=false;requestAnimationFrame(()=>$('thanks').classList.add('on'));music.track('credits');}
+    if(t-e.w>11.5&&!e.btn){e.btn=true;rollCredits();}}}
+// ---- end credits. To fill them in: change the names below (a role can have several names; '' = still to write)
+const CREDITS=[
+  ['Une création de',['iTaKuTwitch']],
+  ['Direction du jeu',['iTaKuTwitch']],
+  ['Histoire et personnages',['iTaKuTwitch']],
+  ['Conception des niveaux',['iTaKuTwitch','Claude AI']],
+  ['Programmation',['iTaKuTwitch','Claude AI']],
+  ['Modèle 3D d’Alba',['iTaKuTwitch','Meshy AI']],
+  ['Musique et sons',['iTaKuTwitch','Claude AI']],
+  ['Graphismes et décors',['iTaKuTwitch','Claude AI']],
+  ['Testeurs et testeuses',['','']],
+  ['Remerciements',['','','']],
+  ['Moteur 3D',['three.js (licence MIT)']],
+  ['Modélisation',['Blender']],
+];
+const CRED_TODO='À compléter';
+function buildCredits(){const el=$('croll'),esc=t=>String(t).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'})[c]);
+  let h='<div class="cbig">Alba Nebula</div><div class="csub">Une histoire parmi les étoiles</div>';
+  CREDITS.forEach(([role,names])=>{h+='<div class="crole">'+esc(role)+'</div>';names.forEach(n=>h+='<div class="cname'+(n?'':' todo')+'">'+esc(n||CRED_TODO)+'</div>');});
+  h+='<div class="cend">Merci d’avoir joué</div>';el.innerHTML=h;}
+// the roll: starts below the screen, climbs slowly; holding jump (or a click/tap) makes it go faster
+let CR=null;
+function rollCredits(){buildCredits();const th=$('thanks');th.classList.add('roll');CR={y:innerHeight,fast:false,last:performance.now()};
+  const el=$('croll');el.style.transform='translateY('+CR.y+'px)';
+  const step=now=>{if(!CR)return;const dt=Math.min(.1,(now-CR.last)/1000);CR.last=now;const fast=CR.fast||CR.padFast||keys&&(keys.Space||keys.Enter);
+    CR.y-=dt*(fast?190:46);el.style.transform='translateY('+CR.y+'px)';
+    if(CR.y<-el.offsetHeight+innerHeight*.5-40){CR=null;th.classList.remove('roll');th.classList.add('btn');setTimeout(()=>$('thanksbtn').focus(),400);return;}
+    requestAnimationFrame(step);};requestAnimationFrame(step);}
+addEventListener('keydown',e=>{const th=$('thanks');if(!th.hidden&&th.classList.contains('btn')&&!e.repeat&&['Space','Enter','Escape'].includes(e.code)){e.preventDefault();$('thanksbtn').click();}});
+$('thanks').addEventListener('pointerdown',()=>{if(CR)CR.fast=true;});$('thanks').addEventListener('pointerup',()=>{if(CR)CR.fast=false;});
+// language flags on the title screen
+document.querySelectorAll('.flag').forEach(b=>b.addEventListener('click',()=>{if(b.dataset.lang===LANG)return;setLang(b.dataset.lang);remap();renderSlots();beep(660,990,.12,'sine',.06);}));
+setLang(LANG);
+// from the title screen: the same ending, white screen, « Merci d'avoir joué », then the roll with its music
+let CR_TITLE=false;
+$('creditsbtn').addEventListener('click',()=>{try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();}catch(e){}
+  CR_TITLE=true;$('creditsbtn').blur();const W=$('whiteout');W.style.transition='opacity 1.6s ease-in-out';W.classList.add('on');music.track('credits');music.hold(false);
+  setTimeout(()=>{if(!CR_TITLE)return;W.style.transition='';$('thanks').hidden=false;requestAnimationFrame(()=>$('thanks').classList.add('on'));},1600);
+  setTimeout(()=>{if(CR_TITLE)rollCredits();},5600);});
+$('thanksbtn').addEventListener('click',()=>{CR=null;$('thanks').classList.remove('roll');if(CR_TITLE){CR_TITLE=false;music.hold(true);}$('thanks').classList.remove('on','btn');$('thanks').hidden=true;$('whiteout').classList.remove('on');st.epi=null;st.cine=false;st.shot=null;st.done=false;document.body.classList.remove('cine');music.duck(false);toTitle();});
 // the bookshelf in the reading nook: a little guide to the controls and jumps, written with the player's current keys and pad buttons
-function readGuide(){const K=a=>'['+keyName(keyOf(a))+']',M=a=>'['+(PADN[padOf(a)]||('bouton '+padOf(a)))+']',C=a=>K(a)+' au clavier, '+M(a)+' à la manette';
+function readGuide(){const K=a=>'['+keyName(keyOf(a))+']',M=a=>'['+(PADN[padOf(a)]||(L('bouton ','button ')+padOf(a)))+']',C=a=>K(a)+L(' au clavier, ',' on the keyboard, ')+M(a)+L(' à la manette',' on a controller');
   const mv=[K('up'),K('left'),K('down'),K('right')].join(' ');
-  openTalk(['Un petit carnet tout corné… « Petit guide de la voyageuse des étoiles ». Quelqu’un a griffonné dans les marges.',
+  openTalk(LANG==='en'?['A dog-eared little notebook… “The Star Traveler’s Little Guide”. Someone has scribbled in the margins.',
+    'Move: '+mv+' (or the arrow keys) on the keyboard, the left stick on a controller. Look around: drag with the mouse, or use the right stick. Recenter the camera behind you: '+C('cam')+'. Zoom in on Alba or pull back: the mouse wheel, the + and − keys, the RT (closer) and RB (farther) triggers on a controller, or pinch the screen with two fingers.',
+    'Jump, talk, read: '+C('jump')+'. Spin: '+C('spin')+'. Crouch: '+C('crouch')+'. Pause menu: '+C('pause')+'.',
+    'Spinning knocks slimes over, activates launch stars, and in the air it gives you a little boost upward. Only once per jump!',
+    'Double and triple jump: while running, jump again right as you touch the ground. The second jump goes higher, and the third even higher.',
+    'Long jump: at full speed, crouch '+K('crouch')+' / '+M('crouch')+' then jump right away. You fly very far, but close to the ground.',
+    'Backflip: standing still, hold crouch and jump. Alba does a very high backward somersault.',
+    'Side flip: while running, suddenly turn the other way and jump while Alba skids. A very high leap, with a twist.',
+    'Ground pound: in mid-jump, press '+K('crouch')+' / '+M('crouch')+'. Alba does a little somersault, then dives straight down. Perfect for aiming a landing… and for squashing slimes!',
+    'Ledge grab: if you fall against the edge of a platform, Alba grabs on. Jump or push toward the wall to climb up; crouch or pull back to let go.',
+    'Note in the margin: “Spinning at the very top of a jump is the secret to going a little higher… or a little farther.”']:
+   ['Un petit carnet tout corné… « Petit guide de la voyageuse des étoiles ». Quelqu’un a griffonné dans les marges.',
     'Se déplacer : '+mv+' (ou les flèches) au clavier, le stick gauche à la manette. Regarder autour de soi : glisser avec la souris, ou le stick droit. Recentrer la caméra derrière toi : '+C('cam')+'. Zoomer sur Alba ou t’éloigner : la molette de la souris, les touches + et −, les gâchettes RT (rapprocher) et RB (éloigner) de la manette, ou pincer l’écran avec deux doigts.',
     'Sauter, parler, lire : '+C('jump')+'. Tournoyer : '+C('spin')+'. S’accroupir : '+C('crouch')+'. Menu pause : '+C('pause')+'.',
     'Le tournoiement fait tomber les slimes, active les étoiles propulseurs, et en l’air il te redonne un petit élan vers le haut. Une seule fois par saut !',
@@ -2688,18 +2916,47 @@ function readGuide(){const K=a=>'['+keyName(keyOf(a))+']',M=a=>'['+(PADN[padOf(a
     'Charge au sol : en plein saut, appuie sur '+K('crouch')+' / '+M('crouch')+'. Alba fait une galipette, puis fonce droit vers le sol. Parfait pour viser un atterrissage… et pour écraser les slimes !',
     'Prise de rebord : si tu tombes contre le bord d’une plateforme, Alba s’y agrippe. Saute ou pousse vers le mur pour te hisser ; accroupis-toi ou tire en arrière pour lâcher prise.',
     'Note dans la marge : « Tournoyer tout en haut d’un saut, c’est le secret pour aller toujours un peu plus haut… ou un peu plus loin. »'],null,{name:'Petit guide',at:new V(-11.8,0,-4.4)});$('talkname').classList.remove('mystery');}
-function openTalk(text,onPage,who){const pages=[].concat(text);st.talk={pages,p:0,text:pages[0],i:0,age:0,onPage,speed:who&&who.speed};onPage&&onPage(0);st.vt.set(0,0,0);$('talkname').textContent=who?who.name:'Lyra';$('talkname').classList.toggle('mystery',!!who);const np=(who&&who.at)||npc.g.position;st.facing.set(np.x-st.pos.x,0,np.z-st.pos.z).normalize();
+function openTalk(text,onPage,who){const pages=[].concat(text).map(tr);st.talk={pages,p:0,text:pages[0],i:0,age:0,onPage,speed:who&&who.speed};onPage&&onPage(0);st.vt.set(0,0,0);$('talkname').textContent=who?who.name:'Lyra';$('talkname').classList.toggle('mystery',!!who);const np=(who&&who.at)||npc.g.position;st.facing.set(np.x-st.pos.x,0,np.z-st.pos.z).normalize();
   $('talktext').textContent='';$('talk').hidden=false;beep(660,880,.12,'sine',.06);}
 function closeTalk(){const then=st.talk&&st.talk.then;st.talk=null;if(then)setTimeout(then,80);$('talk').hidden=true;st.jumpBuf=0;st.cool=.3;if(st.opening){st.opening=null;st.shot=null;st.cine=false;document.body.classList.remove('cine');$('skiphint').classList.remove('on');st.camF.set(0,0,1);st.pitch=.42;}}
-function openDome(dm){st.menu=dm;st.vt.set(0,0,0);const G=GAL[dm.g];$('dometitle').textContent=G.name;const box=$('missions');box.innerHTML='';
-  G.missions.forEach((M,i)=>{const got=gotIn(dm.g).includes(i),locked=i>0&&!gotIn(dm.g).includes(i-1),b=document.createElement('button');b.className='mission'+(got?' done':'')+(locked?' locked':'');
-    b.innerHTML='<svg viewBox="-1 -1 2 2"><path d="'+$('sp').getAttribute('d')+'" fill="'+(got?(M.boss?'#b784ff':'#ffd23f'):'none')+'" stroke="'+(got?(M.boss?'#6a3ab0':'#b8860b'):'#9fd8ff')+'" stroke-width=".09"/></svg><span>Étoile '+(i+1)+' · '+(locked?'???':M.name)+'</span><small>'+(locked?'🔒 Récupère d\'abord l\'étoile '+i+'.':M.desc)+'</small>';
-    if(locked){b.disabled=true;b.setAttribute('aria-disabled','true');}else b.addEventListener('click',()=>{closeDome(false);warp(dm.g+':'+i,null);});box.appendChild(b);});
-  $('dome').hidden=false;setTimeout(()=>{const f=box.querySelector('button:not([disabled])');f&&f.focus();},50);beep(500,1000,.3,'sine',.08);}
+// ---- the dome menu: the three stars of the galaxy turn in front of you; a see-through ghost star while it is still to find,
+//      a gold star once it is yours (the boss's star in purple). Choose with left/right, then jump (or click / tap)
+let SEL=null;
+function selInit(){if(SEL)return SEL;const cv=$('selc'),r=new THREE.WebGLRenderer({canvas:cv,alpha:true,antialias:true});r.setPixelRatio(Math.min(devicePixelRatio,2));
+  const sc=new THREE.Scene();sc.add(new THREE.HemisphereLight(0xffffff,0x504070,1.1));const dl=new THREE.DirectionalLight(0xffffff,.9);dl.position.set(2,3,5);sc.add(dl);
+  const cam=new THREE.PerspectiveCamera(32,2.7,.1,50);cam.position.set(0,0,9);
+  const lock=new THREE.MeshStandardMaterial({color:0x6a7090,transparent:true,opacity:.22,flatShading:true,roughness:.8});
+  const cvg=document.createElement('canvas');cvg.width=cvg.height=128;{const x=cvg.getContext('2d'),g=x.createRadialGradient(64,64,0,64,64,64);g.addColorStop(0,'rgba(255,255,255,.8)');g.addColorStop(.4,'rgba(255,255,255,.25)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,128,128);}
+  const glowT=new THREE.CanvasTexture(cvg),items=[0,1,2].map(i=>{const g=new THREE.Group(),m=new THREE.Mesh(starGeo,starMat);m.scale.setScalar(1.25);g.add(m);
+    const glow=new THREE.Sprite(new THREE.SpriteMaterial({map:glowT,color:0xffe27a,transparent:true,opacity:.6,depthWrite:false,blending:THREE.AdditiveBlending}));glow.scale.set(3.4,3.4,1);glow.position.z=-.4;g.add(glow);
+    g.position.x=(i-1)*2.9;sc.add(g);return {g,m,glow,k:1,a:i*1.3};});
+  SEL={r,sc,cam,items,lock,sel:0,t:0};return SEL;}
+function selSize(){const S=SEL,cv=$('selc'),w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return;if(S.w!==w||S.h!==h){S.w=w;S.h=h;S.r.setSize(w,h,false);S.cam.aspect=w/h;S.cam.position.z=Math.max(4.35/(Math.tan(16*Math.PI/180)*S.cam.aspect),3.2);S.cam.updateProjectionMatrix();}}
+function selTick(dt){const S=SEL;if(!S||$('dome').hidden)return;selSize();S.t+=dt;
+  S.items.forEach((it,i)=>{const on=i===S.sel&&!it.locked,want=it.locked?.7:on?1.18:.86;it.k+=(want-it.k)*Math.min(1,dt*10);it.g.scale.setScalar(it.k);
+    it.a+=dt*(it.locked?0:it.got?(on?3.2:1.4):(on?2.2:.9));it.m.rotation.y=it.a;it.g.position.y=.25+(it.locked?0:Math.sin(S.t*2+i)*.08);
+    it.glow.visible=!it.locked;it.glow.material.opacity=(on?.75:.3)*(it.got?1:.55);});
+  S.r.render(S.sc,S.cam);}
+function selFocus(i){const S=SEL;if(!S)return;S.sel=i;const G=GAL[st.menu?st.menu.g:'jardin'],M=G.missions[i],it=S.items[i];
+  [...$('missions').children].forEach((b,k)=>b.classList.toggle('sel',k===i));
+  $('seldesc').innerHTML=it.locked?'<b>???</b>Récupère d’abord l’étoile '+i+'.':'<b>'+M.name+'</b>'+M.desc;}
+function openDome(dm){st.menu=dm;st.vt.set(0,0,0);const G=GAL[dm.g];$('dometitle').textContent=G.name;const box=$('missions');box.innerHTML='';const S=selInit();
+  let first=-1;
+  G.missions.forEach((M,i)=>{const got=gotIn(dm.g).includes(i),locked=i>0&&!gotIn(dm.g).includes(i-1),b=document.createElement('button'),it=S.items[i];
+    it.got=got;it.locked=locked;it.m.material=locked?S.lock:got?(M.boss?starPurple:starMat):ghostMat;it.glow.material.color.setHex(got?(M.boss?0xc39bff:0xffe27a):0x9fd8ff);it.g.visible=true;
+    b.className='pick';b.innerHTML='<span>Étoile '+(i+1)+'</span>';b.setAttribute('aria-label','Étoile '+(i+1)+(locked?' (verrouillée)':' : '+M.name+(got?' (obtenue)':'')));
+    if(locked){b.disabled=true;b.setAttribute('aria-disabled','true');}else{if(first<0||!got&&S.items[first].got)first=first<0||S.items[first].got?i:first;
+      b.addEventListener('click',()=>{closeDome(false);warp(dm.g+':'+i,null);});b.addEventListener('focus',()=>selFocus(i));b.addEventListener('mouseenter',()=>{b.focus();});}
+    box.appendChild(b);});
+  for(let i=G.missions.length;i<3;i++)S.items[i].g.visible=false;
+  // start on the first star not found yet (or the first one)
+  let start=G.missions.findIndex((M,i)=>!S.items[i].locked&&!S.items[i].got);if(start<0)start=0;
+  $('dome').hidden=false;selFocus(start);setTimeout(()=>{const f=box.children[start];f&&f.focus();},50);beep(500,1000,.3,'sine',.08);}
 function closeDome(back){const dm=st.menu;$('dome').hidden=true;st.menu=null;st.jumpBuf=0;st.cool=.3;
   canvas.focus();}
 $('domeback').addEventListener('click',()=>closeDome(true));
-addEventListener('keydown',e=>{if(!st.menu)return;if(e.code==='Escape'){closeDome(true);e.stopImmediatePropagation();}const n=['Digit1','Digit2','Digit3'].indexOf(e.code);if(n>=0)$('missions').children[n]?.click();},true);
+addEventListener('keydown',e=>{if(!st.menu)return;if(e.code==='Escape'){closeDome(true);e.stopImmediatePropagation();}
+  if(e.code==='ArrowLeft'||e.code==='ArrowRight'||e.code==='KeyA'||e.code==='KeyD'){const bs=[...$('missions').children].filter(b=>!b.disabled);if(bs.length){const k=bs.indexOf(document.activeElement),d=(e.code==='ArrowRight'||e.code==='KeyD')?1:-1;const n=bs[Math.max(0,Math.min(bs.length-1,(k<0?0:k+d)))];n.focus();beep(700,760,.05,'sine',.04);e.preventDefault();e.stopImmediatePropagation();}}const n=['Digit1','Digit2','Digit3'].indexOf(e.code);if(n>=0)$('missions').children[n]?.click();},true);
 function toTitle(){if(st.menu)closeDome(true);persist();st.started=false;tui={mode:'pick'};renderSlots();$('win').hidden=true;$('intro').hidden=false;}
 $('menu').addEventListener('click',e=>{e.currentTarget.blur();openPause();});
 addEventListener('keydown',e=>{if(e.code==='Escape'&&st.talk){closeTalk();return;}
@@ -2718,7 +2975,7 @@ let fcPad={rx:0,ry:0};
 function enterFreeCam(){if(!st.pause)return;const up=st.sUp.clone(),f=new V();camera.getWorldDirection(f);
   st.fc={pos:camera.position.clone(),up,f:f.clone().addScaledVector(up,-f.dot(up)).normalize(),p:Math.asin(Math.max(-1,Math.min(1,f.dot(up)))),home:st.pos.clone(),push:0};
   st.freeCam=true;for(const k in keys)keys[k]=false;$('pause').hidden=true;document.body.classList.add('freecam');
-  const h=$('freehint');h.textContent='Caméra libre · se déplacer, '+keyName(keyOf('jump'))+' pour monter, '+keyName(keyOf('crouch'))+' pour descendre · '+keyName(keyOf('pause'))+' pour revenir';h.classList.add('on');
+  const h=$('freehint');h.textContent=L('Caméra libre · se déplacer, '+keyName(keyOf('jump'))+' pour monter, '+keyName(keyOf('crouch'))+' pour descendre · '+keyName(keyOf('pause'))+' pour revenir','Free camera · move, '+keyName(keyOf('jump'))+' to go up, '+keyName(keyOf('crouch'))+' to go down · '+keyName(keyOf('pause'))+' to return');h.classList.add('on');
   clearTimeout(enterFreeCam.t);enterFreeCam.t=setTimeout(()=>h.classList.remove('on'),3500);canvas.focus&&canvas.focus();}
 function exitFreeCam(){if(!st.freeCam)return;st.freeCam=false;for(const k in keys)keys[k]=false;document.body.classList.remove('freecam');$('freehint').classList.remove('on');
   $('pause').hidden=false;beep(520,780,.12,'sine',.05);setTimeout(()=>$('pfree').focus(),30);}
