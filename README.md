@@ -3,7 +3,7 @@
 Jeu de plateforme 3D dans l'espace, jouable dans le navigateur (Three.js).
 L'héroïne Alba explore des galaxies depuis le Comet, le vaisseau de Lyra.
 
-Version : 0.0.1 (en construction)
+Version : 0.1.0 - Demo
 
 ## Jouer
 

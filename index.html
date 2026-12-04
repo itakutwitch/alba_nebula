@@ -827,7 +827,7 @@ function flatPhys(pl,prevP,dt,want,ctl){
   for(const s of pl.shapes){const t=sTop(s);if(!inFoot(s,lp.x,lp.z,.22))continue;
     if(lp.y<=t+snap+1e-4&&(pp.y>=t-.06-(s.move?Math.abs(s.dOff.y)+.05:0)||(st.grounded&&t-lp.y<=.36))&&t>gTop){gTop=t;gS=s;}}
   let hgt=lp.y;
-  if(gS&&(st.vr<=0||lp.y<gTop)){const rise=gTop-lp.y;if(st.grounded&&rise>.02&&rise<.45)st.stepOff=Math.min(.6,(st.stepOff||0)+rise);else if(st.grounded&&rise<-.02&&rise>-.45)st.stepOff=Math.max(-.6,(st.stepOff||0)+rise);lp.y=gTop;hgt=0;st.pos.copy(toW(pl,lp));land();st.gS=gS;
+  if(gS&&(st.vr<=0||lp.y<gTop)){const rise=gTop-pp.y;if(st.grounded&&rise>.02&&rise<.45)st.stepOff=Math.min(.6,(st.stepOff||0)+rise);else if(st.grounded&&rise<-.02&&rise>-.45)st.stepOff=Math.max(-.6,(st.stepOff||0)+rise);lp.y=gTop;hgt=0;st.pos.copy(toW(pl,lp));land();st.gS=gS;
     if(gS.bounce){st.vr=gS.bounce;st.grounded=false;st.gS=null;st.jumpN=0;st.airSpun=false;beep(220,880,.35,'sine',.1);st.boing=1;}
     else if(!gS.move)st.lastSafe={pi:P.indexOf(pl),pos:st.pos.clone(),up:pl.up.clone()};}
   else{st.pos.copy(toW(pl,lp));st.grounded=false;st.gS=null;const gt=groundUnder(pl,lp);hgt=gt>-1e8?lp.y-gt:99;}
@@ -2504,10 +2504,10 @@ function update(dt){
     // after 30 s without moving she lies down on her side and falls asleep
     st.sleepW=(st.sleepW||0)+(((st.idle||0)>30?1:0)-(st.sleepW||0))*Math.min(1,dt*((st.idle||0)>30?1.1:st.opening?1.4:6));
     {const k=st.sleepW*st.sleepW*(3-2*st.sleepW);
-     body.rotation.z=k*Math.PI/2;body.position.x=k*.62;body.position.y+=k*(.43+.012*Math.sin(st.time*1.6));
+     body.rotation.z=k*Math.PI/2;body.position.x=k*.62;body.position.y+=k*(.27+.012*Math.sin(st.time*1.6));
      if(k>.01){arms[0].rotation.z=arms[0].rotation.z*(1-k)+(-.15)*k;arms[1].rotation.z=arms[1].rotation.z*(1-k)+.5*k;arms[0].rotation.x*=1-k;arms[1].rotation.x*=1-k;
        feet[0].rotation.x=feet[0].rotation.x*(1-k)+.35*k;feet[1].rotation.x=feet[1].rotation.x*(1-k)+.15*k;
-       if(headRef){const bs=headRef.userData.base;headRef.rotation.set(bs.x+.12*k,bs.y,bs.z-.25*k);}}}
+       if(headRef){const bs=headRef.userData.base;headRef.rotation.set(bs.x+.12*k,bs.y,bs.z+.2*k);}}}
     // opening: just woken up, she looks around, a little lost
     if(false&&st.opening&&headRef){const o=st.opening,u=(o.t-5.4)/4.6;if(u>0&&u<1){const env=Math.sin(u*Math.PI);headRef.rotation.y+=Math.sin(u*Math.PI*3)*.65*env;headRef.rotation.x+=.12*env;headRef.rotation.z+=Math.sin(u*Math.PI*2)*.12*env;body.rotation.y+=Math.sin(u*Math.PI*3)*.22*env;
       arms[0].rotation.z-=.25*env;arms[1].rotation.z+=.25*env;}}
