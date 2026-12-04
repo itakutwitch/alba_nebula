@@ -34,6 +34,12 @@ Projet Godot 4.3 placé à côté du jeu navigateur (`../index.html`), qui reste
 - La bibliothèque du coin lecture : le petit guide des commandes et des sauts (touches réelles du clavier).
 - La plume marron (après la Voie des Astres) : vol libre de 40 s sur le Comet, haut/bas inversés, saut pour accélérer.
 
+## Étape 4c : musique et sons (fait)
+- Les musiques du jeu navigateur (valse du Comet, Épique, valse douce, Forteresse, boss, boss final,
+  Voie des Astres, envol, champ de fleurs) sont rendues depuis son moteur Web Audio dans `audio/*.ogg`, en boucle.
+- Jingle d'étoile, clochettes des étoiles vertes, pièges à pics, et tous les petits sons (sauts, tournoiement, menus).
+- Les volumes du menu pause règlent les bus « Music » et « SFX ».
+
 ## Commandes
 | Action | Clavier | Manette |
 |---|---|---|
@@ -54,6 +60,8 @@ Projet Godot 4.3 placé à côté du jeu navigateur (`../index.html`), qui reste
 - `scripts/npc.gd` : Lyra.
 - `scripts/save.gd` : les 3 fichiers de sauvegarde et les volumes.
 - `scripts/ui.gd` : écran titre, choix des étoiles d'un dôme, menu pause, boîte de dialogue.
+- `scripts/audio.gd` : musique (fondus enchaînés) et sons.
+- `audio/` : musiques et effets rendus depuis le jeu navigateur.
 - `scripts/main.gd` : chargement des niveaux, commandes, ciel.
 
 Le dossier `.godot/` est le cache de Godot : il est ignoré par git et se recrée tout seul.

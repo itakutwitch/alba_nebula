@@ -20,6 +20,8 @@ var enemies: Array = []
 var _mats := {}
 var had_star := false     # the level star (or the boss star) was already collected
 var had_green := false
+var audio = null          # audio.gd
+var chime_t := 0.0
 
 
 func _m(key: String, col: Color, emi := Color.BLACK, rough := 0.8, metal := 0.0) -> StandardMaterial3D:
@@ -340,6 +342,11 @@ func tick(dt: float, alba) -> void:
 			lv = 0.0
 		else:
 			lv = -0.6 * (u - 0.9) / 0.1
+		if audio and alba.planet == sp.pi and pl.to_w(Vector3(sp.x, sp.top, sp.z)).distance_to(alba.pos) < 14.0:
+			if lv > -0.5 and sp.lv <= -0.5 and u < 0.7:
+				audio.fx("grind")
+			elif lv >= 0.0 and sp.lv < 0.0:
+				audio.fx("clang")
 		sp.lv = lv
 		sp.node.position.y = sp.top + lv
 		if lv > -0.15 and alba.planet == sp.pi and ctl:
@@ -356,6 +363,8 @@ func tick(dt: float, alba) -> void:
 			dv -= alba.up * hh
 			if dv.length() < 1.5 and hh > -0.6 and hh < 3.0:
 				alba.launch(bodies, pd.to)
+				if audio:
+					audio.beep(300, 1200, 0.6, "sine", 0.12)
 				break
 
 	# stars
@@ -377,6 +386,14 @@ func tick(dt: float, alba) -> void:
 			s.got = true
 			n.visible = false
 			star_taken.emit(s.kind)
+			continue
+		# fairy chimes near the green star
+		if s.kind == "green" and audio:
+			chime_t -= dt
+			var gd := n.global_position.distance_to(center)
+			if gd < 16.0 and chime_t <= 0.0:
+				chime_t = 0.6 + randf() * 0.6
+				audio.fairy(1.0 - gd / 16.0)
 
 	# slimes
 	for e in enemies:
@@ -436,6 +453,8 @@ func tick(dt: float, alba) -> void:
 		var dd := wp.distance_to(center)
 		if attacking and dd < 2.1:
 			e.state = 1
+			if audio:
+				audio.beep(200, 900, 0.25, "square", 0.08)
 			e.t = 0.0
 			var away: Vector3 = wp - alba.pos
 			away -= eup * away.dot(eup)

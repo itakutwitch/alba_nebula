@@ -22,6 +22,7 @@ var spin_hit := false
 var hit_t := 0.0
 var done := false
 var made: Array = []      # nodes to free on reset
+var audio = null          # audio.gd
 
 # shared parts
 var g: Node3D
@@ -132,6 +133,11 @@ func _dizzy_ring(parent: Node3D, y: float) -> Node3D:
 	return d
 
 
+func _sfx(f1: float, f2: float, d: float, type: String, v: float) -> void:
+	if audio:
+		audio.beep(f1, f2, d, type, v)
+
+
 func _bounce(nw: Vector3, s: float, up_s: float, alba) -> void:
 	alba.vt = nw * s
 	alba.vr = up_s
@@ -144,6 +150,8 @@ func _start_intro(alba, target: Vector3) -> void:
 	alba.controls = false
 	alba.vt = Vector3.ZERO
 	alba.spin_t = 0.0
+	if audio:
+		audio.duck(true)
 	var f: Vector3 = target - alba.pos
 	f -= alba.up * f.dot(alba.up)
 	if f.length_squared() > 1e-4:
@@ -153,6 +161,9 @@ func _start_intro(alba, target: Vector3) -> void:
 
 func _end_intro(alba) -> void:
 	t = 0.0
+	if audio:
+		audio.track("finale" if kind == "knight" else "boss")
+		audio.duck(false)
 	if not alba.dead:
 		alba.controls = true
 
@@ -160,6 +171,10 @@ func _end_intro(alba) -> void:
 func _release_star(world_pos: Vector3, up: Vector3) -> void:
 	done = true
 	g.visible = false
+	if audio:
+		audio.track(String(lv.data.get("music", "epique")))
+		audio.beep(200, 1200, 0.8, "sine", 0.12)
+		audio.beep(900, 1800, 0.5, "sine", 0.1, 0.2)
 	things._add_star(world_pos, up, pi, "purple", null)
 	defeated.emit()
 
@@ -192,6 +207,9 @@ func reset() -> void:
 		if is_instance_valid(n):
 			n.queue_free()
 	made.clear()
+	if audio:
+		audio.track(String(lv.data.get("music", "epique")))
+		audio.duck(false)
 	hp = 3
 	state = "wait"
 	t = 0.0
@@ -500,6 +518,7 @@ func _slime(dt: float, alba) -> void:
 		spin_hit = true
 		if state == "soft":
 			hp -= 1
+			_sfx(700, 180, 0.4, "triangle", 0.12)
 			state = "ouch"
 			t = 0.0
 			hit_t = 0.5
@@ -508,6 +527,7 @@ func _slime(dt: float, alba) -> void:
 			_bounce(nw, 7.0, 7.0, alba)
 		else:
 			_bounce(nw, 8.0, 5.0, alba)   # hard skin: Alba bounces off
+			_sfx(1500, 1100, 0.15, "square", 0.07)
 
 
 # ---------------------------------------------------------------- Reine Taupe
@@ -662,6 +682,8 @@ func _mole(dt: float, alba) -> void:
 				if dd < 2.4 and alba.spin_t > 0.0 and not spin_hit:
 					spin_hit = true
 					hp -= 1
+					_sfx(700, 180, 0.4, "triangle", 0.12)
+			_sfx(700, 180, 0.4, "triangle", 0.12)
 					state = "ouch"
 					t = 0.0
 					hit_t = 0.5
@@ -900,6 +922,7 @@ func _knight(dt: float, alba) -> void:
 		spin_hit = true
 		if state == "stun":
 			hp -= 1
+			_sfx(700, 180, 0.4, "triangle", 0.12)
 			state = "ouch"
 			t = 0.0
 			hit_t = 0.5
@@ -908,3 +931,4 @@ func _knight(dt: float, alba) -> void:
 			_bounce(nw, 7.0, 7.0, alba)
 		else:
 			_bounce(nw, 8.0, 6.0, alba)
+			_sfx(1500, 1100, 0.15, "square", 0.07)

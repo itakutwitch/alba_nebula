@@ -9,10 +9,13 @@ const BossScript := preload("res://scripts/bosses.gd")
 const HubScript := preload("res://scripts/hub.gd")
 const SaveScript := preload("res://scripts/save.gd")
 const UIScript := preload("res://scripts/ui.gd")
+const AudioScript := preload("res://scripts/audio.gd")
 
 var all: Dictionary
 var save                  # save.gd
 var ui                    # ui.gd
+var audio                 # audio.gd
+var was_flying := false
 var level                 # level.gd node
 var level_id := ""
 var alba                  # alba.gd node
@@ -59,6 +62,10 @@ func _ready() -> void:
 	alba.set_script(AlbaScript)
 	alba.name = "Alba"
 	add_child(alba)
+	audio = Node.new()
+	audio.set_script(AudioScript)
+	add_child(audio)
+	alba.audio = audio
 	alba.fell_in_void.connect(_on_void)
 	alba.died.connect(_on_died)
 	alba.hurt_taken.connect(func(): hearts_t = 3.0)
@@ -174,6 +181,8 @@ func _setup_title_scene() -> void:
 
 func show_title() -> void:
 	state = "title"
+	audio.stop()
+	audio.duck(false)
 	get_tree().paused = false
 	if level:
 		level.queue_free()
@@ -215,6 +224,7 @@ func load_level(id: String) -> void:
 		level.queue_free()
 	level_id = id
 	alba.fly_t = 0.0
+	was_flying = false
 	level = Node3D.new()
 	level.set_script(LevelScript)
 	level.name = "Level"
@@ -231,12 +241,14 @@ func load_level(id: String) -> void:
 		had = save.has(String(d.galaxy), int(d.mission))
 	things.build(level, d, all.get("green", {}), save.has("fort", 2), had, save.cur.green.has(id))
 	things.star_taken.connect(_on_star)
+	things.audio = audio
 	boss = null
 	if d.get("boss") is Dictionary:
 		boss = Node3D.new()
 		boss.set_script(BossScript)
 		level.add_child(boss)
 		boss.build(things, level, d)
+		boss.audio = audio
 	hub = null
 	if d.get("hub", false):
 		hub = Node3D.new()
@@ -251,6 +263,8 @@ func load_level(id: String) -> void:
 func _enter(id: String, back_from: String) -> void:
 	state = "play"
 	load_level(id)
+	audio.duck(false)
+	audio.track(String(level.data.get("music", "valse")))
 	if hub and back_from != "":
 		_face_deck(hub.arrival(back_from))
 	hearts_t = 3.0
@@ -296,6 +310,7 @@ func _spawn() -> void:
 
 
 func warp(id: String, back_from: String) -> void:
+	audio.beep(220, 1800, 1.0, "sine", 0.12)
 	busy = 1.0
 	after_busy = "warp"
 	warp_to = id
@@ -322,11 +337,14 @@ func _on_died(_cause: String) -> void:
 	alba.dead = true
 	alba.controls = false
 	if busy <= 0.0:
+		audio.beep(440, 220, 0.7, "triangle", 0.1)
 		busy = 2.2
 		after_busy = "respawn"
 
 
 func _on_star(kind: String) -> void:
+	audio.duck(true, 0.3)
+	audio.fx("jingle")
 	alba.controls = false
 	alba.vt = Vector3.ZERO
 	var d: Dictionary = level.data
@@ -353,6 +371,7 @@ func _can_pause() -> bool:
 func talk(pages: Array, who := "Lyra", then := Callable(), at := Vector3.INF) -> void:
 	talking = true
 	talk_then = then
+	audio.beep(660, 880, 0.12, "sine", 0.06)
 	alba.controls = false
 	alba.vt = Vector3.ZERO
 	var target: Vector3 = at
@@ -466,6 +485,7 @@ func _on_dome_closed() -> void:
 
 func _on_resume() -> void:
 	ui.close_pause()
+	audio.duck(false, 0.6)
 	get_tree().paused = false
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
@@ -491,6 +511,8 @@ func _setup_audio() -> void:
 
 
 func _apply_volume(kind: String, v: float) -> void:
+	if kind == "s" and audio and state == "play":
+		audio.beep(660, 880, 0.12, "sine", 0.08)
 	var i := AudioServer.get_bus_index("Music" if kind == "m" else "SFX")
 	if i >= 0:
 		AudioServer.set_bus_mute(i, v <= 0.001)
@@ -509,6 +531,15 @@ func _physics_process(delta: float) -> void:
 		save.persist()
 	if hub:
 		hub.tick(delta, alba)
+		# the feather's flight has its own music
+		var flying: bool = alba.fly_t > 0.0
+		if flying and not was_flying:
+			audio.track("envol")
+			audio.beep(440, 1760, 0.6, "sine", 0.1)
+		elif was_flying and not flying:
+			audio.track("valse")
+			audio.beep(880, 440, 0.4, "sine", 0.06)
+		was_flying = flying
 	if arrive_msg != "" and busy <= 0.0 and hub and not talking:
 		arrive_t -= delta
 		if arrive_t <= 0.0:
@@ -535,6 +566,7 @@ func _physics_process(delta: float) -> void:
 			alba.controls = false
 			alba.vt = Vector3.ZERO
 			ui.open_dome(g)
+			audio.beep(500, 1000, 0.3, "sine", 0.08)
 		elif hub.near_scope(alba.pos, alba.facing) and not lyra_ok:
 			_use_scope()
 		elif lyra_ok:
@@ -628,6 +660,8 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("pause") and _can_pause():
 		get_tree().paused = true
 		ui.open_pause(hub != null)
+		audio.duck(true)
+		audio.beep(520, 780, 0.12, "sine", 0.05)
 		get_viewport().set_input_as_handled()
 
 

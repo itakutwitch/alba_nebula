@@ -65,6 +65,7 @@ var flight = null          # flying between worlds on a launch star
 var dead := false
 var fly_t := 0.0          # free flight with the brown feather (Comet only)
 var wings: Node3D
+var audio = null           # audio.gd
 
 # --- visuals
 var model: Node3D          # turned toward `facing`
@@ -181,9 +182,15 @@ func launch(all_bodies: Array, to: int) -> void:
 	pound = null
 
 
+func _sfx(f1: float, f2: float, d: float, type: String, v: float) -> void:
+	if audio:
+		audio.beep(f1, f2, d, type, v)
+
+
 func take_hit(away: Vector3) -> void:
 	if hurt > 0.0:
 		return
+	_sfx(300, 90, 0.3, "square", 0.08)
 	vt = away * 9.0
 	vr = 7.0
 	grounded = false
@@ -357,6 +364,7 @@ func step(dt: float) -> void:
 		var spd := vt.length()
 		var fw := tangent(facing, up)
 		if crouch and spd > SPEED * 0.25:      # long jump: low and far
+			_sfx(300, 900, 0.25, "triangle", 0.12)
 			vr = 8.5
 			vt = fw * 16.0
 			long_j = true
@@ -364,12 +372,14 @@ func step(dt: float) -> void:
 			flip = 0.0
 			flip_dir = 0
 		elif crouch:                            # backflip: very high, small hop backwards
+			_sfx(330, 1300, 0.3, "triangle", 0.12)
 			vr = 15.5
 			vt = fw * -2.5
 			jump_n = 0
 			flip = 0.0
 			flip_dir = -1
 		elif skid_t > 0.0 and skid_dir != Vector3.ZERO:   # side flip: turn around, very high
+			_sfx(350, 1350, 0.3, "triangle", 0.12)
 			vr = 15.0
 			vt = skid_dir * 3.5
 			facing = skid_dir
@@ -382,6 +392,7 @@ func step(dt: float) -> void:
 		else:                                   # single, double, triple jump
 			jump_n = jump_n + 1 if (land_t < 0.28 and jump_n > 0 and jump_n < 3 and spd > SPEED * 0.3) else 1
 			vr = [0.0, JUMP, 13.5, 16.5][jump_n]
+			_sfx([0, 380, 470, 560][jump_n], [0, 760, 1000, 1400][jump_n], 0.18 + jump_n * 0.04, "triangle", 0.15)
 			flip = 0.0
 			flip_dir = 1 if jump_n == 3 else 0
 		grounded = false
@@ -394,6 +405,8 @@ func step(dt: float) -> void:
 		spin_buf = 0.0
 		spin_t = 0.45
 		spin_cd = 0.6
+		_sfx(520, 1500, 0.3, "sawtooth", 0.05)
+		_sfx(780, 2200, 0.3, "sine", 0.08)
 		if not grounded and long_j:
 			long_j = false
 			var l := vt.length()
@@ -401,6 +414,7 @@ func step(dt: float) -> void:
 				vt *= SPEED * 0.8 / l
 		if not grounded:
 			air_spun = true
+			_sfx(260, 900, 0.15, "triangle", 0.12)
 			vr = maxf(vr, 0.0) * 0.3 + 9.0
 			vt *= 1.15
 
@@ -408,6 +422,7 @@ func step(dt: float) -> void:
 	var cr_now := ctl and _crouch_held()
 	if cr_now and not cr_prev and not grounded and pound == null and ledge == null and not long_j and fly_t <= 0.0:
 		pound = {"t": 0.0}
+		_sfx(620, 880, 0.12, "triangle", 0.07)
 		vt = Vector3.ZERO
 		vr = 0.0
 		spin_t = 0.0
@@ -598,6 +613,7 @@ func _flat_phys(pl, prev: Vector3, dt: float, want: Vector3, ctl: bool) -> void:
 		_land()
 		g_s = gs
 		if gs.bounce > 0.0:
+			_sfx(220, 880, 0.35, "sine", 0.1)
 			vr = gs.bounce
 			grounded = false
 			g_s = null
