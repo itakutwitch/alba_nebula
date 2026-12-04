@@ -828,7 +828,7 @@ function flatPhys(pl,prevP,dt,want,ctl){
     if(lp.y<=t+snap+1e-4&&(pp.y>=t-.06-(s.move?Math.abs(s.dOff.y)+.05:0)||(st.grounded&&t-lp.y<=.36))&&t>gTop){gTop=t;gS=s;}}
   let hgt=lp.y;
   if(gS&&(st.vr<=0||lp.y<gTop)){const rise=gTop-pp.y;if(st.grounded&&rise>.02&&rise<.45)st.stepOff=Math.min(.6,(st.stepOff||0)+rise);else if(st.grounded&&rise<-.02&&rise>-.45)st.stepOff=Math.max(-.6,(st.stepOff||0)+rise);lp.y=gTop;hgt=0;st.pos.copy(toW(pl,lp));land();st.gS=gS;
-    if(gS.bounce){st.vr=gS.bounce;st.grounded=false;st.gS=null;st.jumpN=0;st.airSpun=false;beep(220,880,.35,'sine',.1);st.boing=1;}
+    if(gS.bounce){if(st.pound){st.pound=null;st.poundHit=.18;}st.longJ=false;st.flipDir=0;st.sideF=0;st.vr=gS.bounce;st.grounded=false;st.gS=null;st.jumpN=0;st.airSpun=false;beep(220,880,.35,'sine',.1);st.boing=1;}
     else if(!gS.move)st.lastSafe={pi:P.indexOf(pl),pos:st.pos.clone(),up:pl.up.clone()};}
   else{st.pos.copy(toW(pl,lp));st.grounded=false;st.gS=null;const gt=groundUnder(pl,lp);hgt=gt>-1e8?lp.y-gt:99;}
   // domes on the mothership: solid glass half-spheres you can't enter
@@ -839,14 +839,14 @@ function flatPhys(pl,prevP,dt,want,ctl){
     if(Math.hypot(px-dx*t,pz-dz*t)<.5){let kx=b.sp*pz,kz=-b.sp*px;const kl=Math.hypot(kx,kz)||1;kx/=kl;kz/=kl;const pl2=Math.hypot(px,pz)||1;
       hurt(new V(kx+px/pl2*.6,0,kz+pz/pl2*.6).normalize().applyQuaternion(pl.q));break;}}
   // falling into the void
-  if(!st.grounded&&ctl&&lp.y<pl.minTop-12){if(LV.hub){const ls=st.lastSafe;st.float={t:0,from:st.pos.clone(),to:ls.pos.clone(),up:ls.up.clone(),pi:ls.pi};st.planet=ls.pi;changeUp(ls.up.clone());st.vt.set(0,0,0);st.vr=0;bubble.visible=true;beep(500,900,.6,'sine',.08);}
+  if(!st.grounded&&ctl&&lp.y<pl.minTop-12){if(LV.hub){resetMoves();const ls=st.lastSafe;st.float={t:0,from:st.pos.clone(),to:ls.pos.clone(),up:ls.up.clone(),pi:ls.pi};st.planet=ls.pi;changeUp(ls.up.clone());st.vt.set(0,0,0);st.vr=0;bubble.visible=true;beep(500,900,.6,'sine',.08);}
     else die('void');}
   return hgt;}
 function land(){const imp=-st.vr;if(st.vr<0)st.vr=0;if(!st.grounded){const k=Math.min(1,Math.max(0,imp)/16);st.landK=k;st.sq=-.05-.1*k;st.sqv=0;if(st.jumpN!==1&&st.jumpN!==2)dust(6+Math.round(k*8),.5+k);st.landT=0;st.longJ=false;st.flipDir=0;st.sideF=0;}st.grounded=true;st.airSpun=false;}
 // damage, lives
-function hurt(away){if(st.hurt>0||st.die)return;st.vt.copy(away).multiplyScalar(9);st.vr=7;st.grounded=false;st.hurt=2;beep(300,90,.3,'square',.08);
+function hurt(away){if(st.hurt>0||st.die)return;st.longJ=false;st.flipDir=0;st.sideF=0;st.pound=null;st.vt.copy(away).multiplyScalar(9);st.vr=7;st.grounded=false;st.hurt=2;beep(300,90,.3,'square',.08);
   {const b4=st.hp;st.hp=Math.max(0,st.hp-1);hudLife();hpPop(b4,st.hp);}if(st.hp<=0)die('hp');}
-function die(cause){if(st.die||!LV||LV.hub)return;st.die={t:0,cause};if(cause==='hp'){st.vr=10;st.vt.set(0,0,0);}st.spinT=0;beep(660,330,.5,'triangle',.1);setTimeout(()=>beep(440,220,.7,'triangle',.1),260);}
+function die(cause){if(st.die||!LV||LV.hub)return;st.die={t:0,cause};st.longJ=false;st.flipDir=0;st.sideF=0;if(cause==='hp'){st.vr=10;st.vt.set(0,0,0);}st.spinT=0;beep(660,330,.5,'triangle',.1);setTimeout(()=>beep(440,220,.7,'triangle',.1),260);}
 function ringSet(h,hp){if(!h.firstChild){const R=15,arc=i=>{const a0=(-90+i*120+9)*Math.PI/180,a1=(-90+(i+1)*120-9)*Math.PI/180;return 'M'+(20+R*Math.cos(a0)).toFixed(2)+' '+(20+R*Math.sin(a0)).toFixed(2)+' A'+R+' '+R+' 0 0 1 '+(20+R*Math.cos(a1)).toFixed(2)+' '+(20+R*Math.sin(a1)).toFixed(2);};
     h.innerHTML='<svg viewBox="0 0 40 40">'+[0,1,2].map(i=>'<path d="'+arc(i)+'"/>').join('')+'<path class="hc" d="M20 26.5c-.4-.4-6-4.2-6-8.1 0-1.9 1.4-3.3 3.1-3.3 1.2 0 2.3.7 2.9 1.7.6-1 1.7-1.7 2.9-1.7 1.7 0 3.1 1.4 3.1 3.3 0 3.9-5.6 7.7-6 8.1z" style="stroke:none"/></svg>';}
   [...h.querySelectorAll('path:not(.hc)')].forEach((p,i)=>p.classList.toggle('on',i<hp));const c=h.querySelector('.hc');if(c)c.style.opacity=hp>0?1:.25;}
@@ -2185,8 +2185,9 @@ const shadow=new THREE.Mesh(new THREE.CircleGeometry(.5,14),new THREE.MeshBasicM
 // state
 const G=26,JUMP=11,SPEED=7.2;
 const st={pos:new V(),vt:new V(),vr:0,planet:0,grounded:true,up:Y.clone(),sUp:Y.clone(),facing:new V(0,0,1),camF:new V(0,0,1),pitch:.42,flight:null,cool:0,time:0,started:false,done:false,jumpBuf:0,walk:0,spinBuf:0,spinT:0,spinCd:0,airSpun:false,hurt:0,crouch:false,jumpN:0,landT:9,longJ:false,flip:0,flipDir:0,crouchS:1,touchCrouch:false};
+function resetMoves(){st.pound=null;st.poundHit=0;st.ledge=null;st.longJ=false;st.flip=0;st.flipDir=0;st.sideF=0;st.sideA=0;st.sq=0;st.sqv=0;st.spinT=0;st.crouch=false;st.skidT=0;}
 function enterLevel(id){
-  st.pound=null;st.poundHit=0;st.ledge=null;
+  resetMoves();
   if(st.flyT>0||st.hasFeather){st.flyT=0;st.hasFeather=false;wings.visible=false;}st.epi=null;if(st.intro){st.intro=null;hero.visible=true;}buildLevel(id);
   const sp=LV.spawn;st.planet=sp&&sp.on!==undefined?sp.on:0;const SP=P[st.planet];if(sp&&sp.at)st.pos.copy(toW(SP,new V(...sp.at)));else if(sp)st.pos.copy(sp);else st.pos.copy(SP.c).addScaledVector(Y,SP.r*.992);
   {const u=upAt(SP,st.pos);st.up.copy(u);st.sUp.copy(u);st.lastSafe={pi:st.planet,pos:st.pos.clone(),up:u.clone()};}st.die=null;st.hp=3;st.gS=null;st.cine=false;if(!(st.arrive&&st.arrive.first))st.shot=null;$('bosstitle').classList.remove('on');hudLife();st.float=null;bubble.visible=false;st.vt.set(0,0,0);st.vr=0;st.facing.set(0,0,1);st.camF.set(0,0,1);
@@ -2448,7 +2449,7 @@ function update(dt){
         st.vr=[0,JUMP,13.5,16.5][st.jumpN];st.flip=0;st.flipDir=st.jumpN===3?1:0;
         beep([0,380,470,560][st.jumpN],[0,760,1000,1400][st.jumpN],.18+st.jumpN*.04);}
       st.grounded=false;st.jumpBuf=0;st.sq=.12;st.sqv=0;if(st.jumpN!==1&&st.jumpN!==2)dust(5,.6);}
-    if(ctl&&st.spinBuf>0&&st.spinCd<=0&&(st.grounded||!st.airSpun)){st.spinBuf=0;st.spinT=.45;st.spinCd=.6;
+    if(ctl&&st.spinBuf>0&&st.spinCd<=0&&(st.grounded||!st.airSpun)){st.spinBuf=0;st.spinT=.45;st.spinCd=.6;if(!st.grounded){st.sideF=0;st.sideA=0;}
       if(!st.grounded&&st.longJ){st.longJ=false;const l=st.vt.length();if(l>SPEED*.8)st.vt.multiplyScalar(SPEED*.8/l);}
       if(!st.grounded){st.airSpun=true;st.vr=Math.max(st.vr,0)*.3+9;st.vt.multiplyScalar(1.15);puff.position.copy(st.pos);puff.quaternion.setFromUnitVectors(new V(0,0,1),st.up);puffT=.35;beep(260,900,.15,'triangle',.12);}beep(520,1500,.3,'sawtooth',.05);beep(780,2200,.3,'sine',.08);}
     // ground pound: press crouch in the air: Alba curls up in a short flip, hangs a moment, then drops straight down
@@ -2614,7 +2615,7 @@ function update(dt){
     // Alba can bounce on Lyra: when she comes down on top of her, a round force field shows up around Lyra and throws her back up
     {const sh=npc.shield,cy=np.y+sh.position.y,R=1.15,rel=new V(st.pos.x-np.x,st.pos.y-cy,st.pos.z-np.z),rd=rel.length();
       if(!st.grounded&&st.vr<0&&rel.y>.35&&rd<R+.1&&!st.talk){const n=rel.clone().normalize();st.pos.set(np.x,cy,np.z).addScaledVector(n,R+.1);
-        st.vr=Math.max(14,-st.vr*.8);st.jumpN=0;st.airSpun=false;st.boing=1;if(st.vt){const out=new V(n.x,0,n.z);if(out.lengthSq()>1e-4)st.vt.addScaledVector(out.normalize(),2.5);}
+        if(st.pound){st.pound=null;st.vr=0;}st.vr=Math.max(14,-st.vr*.8);st.jumpN=0;st.airSpun=false;st.boing=1;if(st.vt){const out=new V(n.x,0,n.z);if(out.lengthSq()>1e-4)st.vt.addScaledVector(out.normalize(),2.5);}
         npc.shT=1;sh.material.uniforms.hit.value.copy(n);shieldSound();
         for(let i=0;i<14;i++){const d=new V(Math.random()-.5,Math.random()*.6,Math.random()-.5).normalize();emit(new V(np.x,cy,np.z).addScaledVector(d,R),d.multiplyScalar(1.2),.7,i%3?0xaee0ff:0xffe27a,.5,.4);}}
       // walking into her just pushes Alba gently aside
