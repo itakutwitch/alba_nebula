@@ -1659,6 +1659,7 @@ const STYLES=[
  {name:'Alba',hair:0xf0f1f6,eye:0x2f63d6,jacket:0xf4f4f7,collar:0xdde2ee,skirt:0xf4f4f7,accent:0x7fd0ff,socks:0xffe0c8,boots:0xffe0c8,back:'long',hood:true},
  {name:'Morio',hair:0xf0f1f6,eye:0x2f63d6,jacket:0xf4f4f7,collar:0xdde2ee,skirt:0xf4f4f7,accent:0xe0302a,socks:0xffe0c8,boots:0xffe0c8,back:'long',hood:true},
  {name:'Twitch',hair:0xf0f1f6,eye:0x2f63d6,jacket:0xf4f4f7,collar:0xdde2ee,skirt:0xf4f4f7,accent:0x9146ff,socks:0xffe0c8,boots:0xffe0c8,back:'long',hood:true},
+ {name:'Itaku',hair:0x2a2a32,eye:0x5f8a4a,jacket:0xa8b8dc,collar:0x2a3a5e,skirt:0xa8b8dc,accent:0x24529e,socks:0xffe0c8,boots:0x2a2a32,back:'long',hood:true},
 ];
 let arms=[],feet=[],tail=new THREE.Group(),styleIx=0,owlPet=null,faceRig=null,headRef=null;
 // smooth normals for a non-indexed mesh: average face normals of vertices that share a position
@@ -2063,6 +2064,7 @@ function tintRig(R,T){Object.entries(R.meshes).forEach(([k,o])=>{const m=o.mater
     const t=T&&T[part];if(t!=null){if(part==='eye')m.map=rigHueMap(R,t);else m.color.setHex(t);}
     if(T&&T[part+'E']!=null)m.emissive.setHex(T[part+'E']);m.needsUpdate=true;});}
 const RIG_TINTS={Alba:null,Morio:{hood:0xe8322c,hoodE:0x2a0404,dress:0x3a64d8,dressE:0x081430},Twitch:{hood:0x9146ff,hoodE:0x1a0838,dress:0x9146ff,dressE:0x140630},
+  Itaku:{hood:0x24529e,hoodE:0x06122a,dress:0xa8b8dc,dressE:0x10182a,trim:0x2a3a5e,hair:0x34343e,hairE:0x060608,eye:'hue-rotate(-115deg) saturate(.75) brightness(.9)'},
   Lyra:{dress:0x4a48b0,dressE:0x0c0a30,trim:0x3e3c98,hood:0x34368a,hoodE:0x0a0a28,hair:0xe6d8ff,hairE:0x2a2050,eye:'hue-rotate(35deg) saturate(1.3)'},
   Epi:{dress:0xd6a878,dressE:0x1c1006,trim:0xc09468,hood:0xa07450,hoodE:0x180c04,hair:0x9a6a48,hairE:0x140a04,eye:'hue-rotate(180deg) saturate(.8) brightness(.75)'}};
 // tiny stars sprinkled on Lyra's dress and hood, pinned to the bones so they follow her
@@ -2502,7 +2504,7 @@ function update(dt){
     // after 30 s without moving she lies down on her side and falls asleep
     st.sleepW=(st.sleepW||0)+(((st.idle||0)>30?1:0)-(st.sleepW||0))*Math.min(1,dt*((st.idle||0)>30?1.1:st.opening?1.4:6));
     {const k=st.sleepW*st.sleepW*(3-2*st.sleepW);
-     body.rotation.z=k*Math.PI/2;body.position.x=k*.62;body.position.y+=k*(.2+.012*Math.sin(st.time*1.6));
+     body.rotation.z=k*Math.PI/2;body.position.x=k*.62;body.position.y+=k*(.43+.012*Math.sin(st.time*1.6));
      if(k>.01){arms[0].rotation.z=arms[0].rotation.z*(1-k)+(-.15)*k;arms[1].rotation.z=arms[1].rotation.z*(1-k)+.5*k;arms[0].rotation.x*=1-k;arms[1].rotation.x*=1-k;
        feet[0].rotation.x=feet[0].rotation.x*(1-k)+.35*k;feet[1].rotation.x=feet[1].rotation.x*(1-k)+.15*k;
        if(headRef){const bs=headRef.userData.base;headRef.rotation.set(bs.x+.12*k,bs.y,bs.z-.25*k);}}}
