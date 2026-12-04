@@ -7,7 +7,7 @@ Version : 0.1.0 - Demo
 
 ## Jouer
 
-Ouvrir `index.html` dans un navigateur récent.
+Ouvrir `AlbaNebula.html` dans un navigateur récent.
 
 ## Commandes
 

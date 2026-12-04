@@ -248,7 +248,7 @@ const EN_RAW={
   // HUD and hints
   'Planète Prairie':'Prairie Planet','ZQSD':'WASD','bouger':'move','sauter':'jump','tournoyer':'spin',"s'accroupir":'crouch','menu':'menu','Souris : caméra':'Mouse: camera',
   'Espace':'Space','Entrée':'Enter','Échap':'Esc','×2 passer':'×2 to skip','Touche 2 fois pour passer':'Tap twice to skip','Saut':'Jump','Tourne':'Spin','Accroupi':'Crouch',
-  'parler à Lyra':'talk to Lyra','prendre la plume':'take the feather','lire le petit guide':'read the little guide','choisir une étoile':'choose a star','regarder dans le télescope':'look through the telescope',
+  'parler à Lyra':'talk to Lyra','prendre la plume':'take the feather','lire le petit guide':'read the little guide','choisir une étoile':'choose a star','s’asseoir':'sit down','regarder dans le télescope':'look through the telescope',
   'Recentrer la caméra':'Recenter the camera','🎮 Manette détectée':'🎮 Controller detected','Étoile !':'Star!','Étoile obtenue !':'Star collected!',
   'Hyperespace…':'Hyperspace…','En vol…':'Flying…','Partie terminée… retour au vaisseau':'Game over… back to the ship',
   // dome menu
@@ -424,6 +424,8 @@ const D=(x,z,r,top,o={})=>Object.assign({kind:'disc',x,z,r,top,h:1.2},o);
 // ---- the Comet stands up like a rocket: the big round deck at the bottom (Lyra's home), a tall trunk in the middle,
 // one floor per galaxy dome higher and higher around it, and the telescope in the open nose at the very top.
 // A spiral staircase of round treads winds around the trunk from floor to floor.
+// benches on the Comet where Alba can sit (rebuilt with the hub): seat centre on the floor, and the way a sitter faces
+const SEATS=[];
 const COMET=(()=>{const deg=Math.PI/180,TR=3.5,SR=5.2,PD=10.5,PR=7,TOP=28,TOPR=5.6;
   const floors=[{g:'jardin',y:7,a:180},{g:'givre',y:14,a:60},{g:'fort',y:21,a:300}];
   floors.forEach(f=>{const a=f.a*deg;f.c=new V(Math.cos(a)*PD,f.y,Math.sin(a)*PD);f.dome=new V(Math.cos(a)*12.8,f.y,Math.sin(a)*12.8);});
@@ -531,10 +533,10 @@ const GAL={
       deco:[['torch',8.6,8.6,0],['torch',-8.6,8.6,0],['torch',8.6,-8.6,0],['torch',-8.6,-8.6,0],['banner',0,9.4,0]]}]}]},
  cosmos:{name:'La Voie des Astres',short:'Astres',music:'cosmos',col:0x8fd0ff,emi:0x2a50a0,need:0,secret:true,missions:[
    {name:'La Voie des Astres',desc:"Le chemin secret vu dans le télescope : une ascension sans fin vers les étoiles.",seed:61,
-    spawn:{on:0,at:[1.2,0,-1.5]},home:{on:0,at:[-2.2,0,-.8]},star:{on:6,at:[-.5,23.5,5.5]},links:[[0,1,[-10,28,26.2]]],cps:true,
+    spawn:{on:0,at:[0,0,-64]},home:{on:0,at:[-2.2,0,-.8]},star:{on:6,at:[-.5,23.5,5.5]},links:[[0,1,[-10,28,26.2]]],cps:true,
     bodies:[
      {flat:true,name:'Le Seuil',theme:'cosmos',c:[0,0,0],
-      shapes:[D(0,0,5,0),D(-4,4,2.6,0),D(4,6,1.1,1.2,{h:.8}),D(7.5,9,1,2.6,{h:.8}),D(5,13,1,4.2,{h:.8}),D(1,15,1.2,5.8,{h:.8}),D(-3,13.5,1,7.4,{h:.8}),D(-6.5,16.5,1.3,8,{h:.5,move:{ax:'y',amp:1.5,per:3.5}}),D(-5,21.5,1.1,10.5,{h:.8}),D(-1,24,1,12.2,{h:.8}),D(3.5,26,1.6,15.4,{h:1.2}),D(3.5,23.2,1.2,19.4,{h:.8}),D(3.5,9.5,2.2,19.4,{h:1.2}),B(-6.5,9.5,15,2.5,19.4,{h:1.2}),D(-20.5,9.5,1.6,24.3,{h:1.2}),B(-20.5,15.5,2.4,2.4,24.3,{h:.6,move:{ax:'x',amp:3,per:3}}),D(-14.5,21.5,1.2,26.5,{h:.8}),D(-10,25.5,2,28,{h:1.2})],bars:[{x:5,y:4.75,z:13,len:1.6,sp:2.2},{x:3.5,y:19.95,z:9.5,len:2,sp:1.7}],spikes:[[-14.5,21.5,2.4,2.4,2.4,0],[-10,25.5,4,1.4,2.2,.4]],deco:[['orb',2.6,-2.6,0],['crystal',-4.6,4.8,0],['orb',3.4,9.6,19.4],['crystal',-21.4,9.6,24.3],['orb',-11.2,24.4,28]]},
+      shapes:[D(0,-64,3,0),D(2.4,-57.8,1.2,.5),D(-.4,-54.4,1.1,1,{h:.8}),B(0,-42.2,2.6,18.4,1.1,{h:.8}),D(0,-40,4.6,10.5,{h:8.45,look:'cave'}),B(-2.95,-40,3.2,9.2,2.2,{h:6,look:'none'}),B(2.95,-40,3.2,9.2,2.2,{h:6,look:'none'}),B(0,-29.6,2.2,2.2,1.1,{h:.6,move:{ax:'x',amp:1.8,per:3.4}}),B(0,-21.3,3.2,10.4,1.1,{h:.8}),B(-2,-20,.8,7,11.6,{h:10.5,look:'crystal'}),B(2,-20,.8,7,11.6,{h:10.5,look:'crystal'}),B(0,-16.9,6,1.6,11.6,{h:10.5,look:'crystal'}),D(0,-12.6,2.2,11.2,{h:.8}),D(3.4,-8.6,1,9.4,{h:.8}),D(5.8,-5.2,1,7.4,{h:.5,move:{ax:'y',amp:1,per:3.4}}),D(0,0,5,0),D(-4,4,2.6,0),D(4,6,1.1,1.2,{h:.8}),D(7.5,9,1,2.6,{h:.8}),D(5,13,1,4.2,{h:.8}),D(1,15,1.2,5.8,{h:.8}),D(-3,13.5,1,7.4,{h:.8}),D(-6.5,16.5,1.3,8,{h:.5,move:{ax:'y',amp:1.5,per:3.5}}),D(-5,21.5,1.1,10.5,{h:.8}),D(-1,24,1,12.2,{h:.8}),D(3.5,26,1.6,15.4,{h:1.2}),D(3.5,23.2,1.2,19.4,{h:.8}),D(3.5,9.5,2.2,19.4,{h:1.2}),B(-6.5,9.5,15,2.5,19.4,{h:1.2}),D(-20.5,9.5,1.6,24.3,{h:1.2}),B(-20.5,15.5,2.4,2.4,24.3,{h:.6,move:{ax:'x',amp:3,per:3}}),D(-14.5,21.5,1.2,26.5,{h:.8}),D(-10,25.5,2,28,{h:1.2})],bars:[{x:5,y:4.75,z:13,len:1.6,sp:2.2},{x:3.5,y:19.95,z:9.5,len:2,sp:1.7}],spikes:[[-14.5,21.5,2.4,2.4,2.4,0],[-10,25.5,4,1.4,2.2,.4]],deco:[['orb',1.8,-65.6,0],['crystal',-2,-63,0],['crystal',1.5,-12,11.2],['orb',2.6,-2.6,0],['crystal',-4.6,4.8,0],['orb',3.4,9.6,19.4],['crystal',-21.4,9.6,24.3],['orb',-11.2,24.4,28]]},
      {flat:true,name:'Le Pont des Astres',theme:'cosmos',c:[0,40,60],land:[0,0,0],cp:true,
       shapes:[D(0,0,3,0,{h:.8}),B(-1,33,4,8,0,{h:.8}),D(3,40,1.2,1.5,{h:.5,move:{ax:'y',amp:1.5,per:3.2}}),D(6,44,1,4.2,{h:.8}),D(3,48,0.9,6.4,{h:.8}),D(-1,50,0.9,8.4,{h:.8}),D(-4,53.5,1.4,10.4,{h:.8})],deco:[['orb',-2.2,-1.6,0],['crystal',-2.6,35.6,0],['orb',-4.6,54.4,10.4]]},
      {flat:true,name:'Le Ciel renversé',theme:'ceil',c:[0,46,60],rot:[0,0,Math.PI],
@@ -764,6 +766,34 @@ function lavaSun(C,R,parent){const geo=new THREE.IcosahedronGeometry(R,4),n=geo.
     {const cv=document.createElement('canvas');cv.width=cv.height=256;const x=cv.getContext('2d'),g=x.createRadialGradient(128,128,0,128,128,128);
      g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.6,'rgba(255,255,255,.85)');g.addColorStop(.68,'rgba(255,255,255,.5)');g.addColorStop(.82,'rgba(255,255,255,.18)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,256,256);
      const tex=new THREE.CanvasTexture(cv);[[3.2,.9,0xffc45a],[5.2,.45,0xff8a3a]].forEach(([k,o,c])=>{const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,color:c,transparent:true,opacity:o,depthWrite:false,fog:false,blending:THREE.AdditiveBlending}));sp.scale.set(R*k,R*k,1);sp.position.copy(C);sp.renderOrder=-1;parent.add(sp);});}}
+// organic looks for some collision shapes: a rough floating boulder (disc) or a wall of crystal columns (box); the visible shape always covers the collision volume
+const CRYM=new THREE.MeshStandardMaterial({color:0x9fbcff,emissive:0x2a3a8a,flatShading:true,roughness:.3,metalness:.1});
+function organicShape(s,top,side){const g=new THREE.Group(),h=s.h;if(s.look==='none')return g;const hash=(x,y,z)=>{const v=Math.sin(x*12.9898+y*78.233+z*37.719+s.x*3.1+s.z*1.7)*43758.5453;return v-Math.floor(v);};
+  // a rough rock mass, a little wider than the collision volume, its vertices pushed outward at random
+  const rough=(geo,amt)=>{const p=geo.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),k=1+amt*hash(Math.round(x*10),Math.round(y*10),Math.round(z*10));p.setX(i,x*k);p.setZ(i,z*k);p.setY(i,y+(hash(Math.round(z*10),Math.round(x*10),3)-.5)*amt*2);}geo.computeVertexNormals();return geo;};
+  if(s.look==='cave'){// the same boulder, plus two rocky flanks reaching down past the path: a low cave mouth
+    const r=s.r,dark=new THREE.MeshStandardMaterial({color:0x161a3a,flatShading:true,roughness:.95});
+    [-1,1].forEach(sd=>{const w=r-1.45,fh=6.5,geo=rough(new THREE.BoxGeometry(w,fh,r*1.9,3,4,6),.18),m=new THREE.Mesh(geo,[dark,side,side,side,side,side]);
+      if(sd<0)m.material=[side,dark,side,side,side,side];m.position.set(sd*(1.45+w/2),-h/2-fh/2+.35,0);g.add(m);
+      // small glowing crystals along the inner wall light the way through
+      for(let i=0;i<4;i++){const c=new THREE.Mesh(new THREE.CylinderGeometry(0,.16,.5+.3*hash(i,sd+3,2),5),CRYM);c.position.set(sd*1.5,-h/2-.6+.3*hash(i,4,sd+5),-r*.7+i*r*.47);c.rotation.z=sd*.9;g.add(c);}});}
+  if(s.look==='rock'||s.look==='cave'){const r=s.r,geo=new THREE.CylinderGeometry(r*.8,r,h,11,4),p=geo.attributes.position;
+    for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),u=(y+h/2)/h,rr=Math.hypot(x,z);if(rr<1e-3)continue;
+      const bulge=1+.16*Math.sin(u*Math.PI)+.1*hash(Math.round(x*10),Math.round(y*10),Math.round(z*10)),need=r/Math.max(.01,r*(1-.2*u));
+      const k=Math.max(bulge,u<.05?need:1);p.setX(i,x*k*(u<.05?1:1));p.setZ(i,z*k);if(u>.95)p.setY(i,y+.5*hash(Math.round(x*10),7,Math.round(z*10)));}
+    geo.computeVertexNormals();const m=new THREE.Mesh(geo,[side,top,side]);g.add(m);
+    // a few glowing crystals growing on top, and little ones hanging on the flanks
+    for(let i=0;i<7;i++){const a=i*2.4+s.x,d=r*(.15+.55*hash(i,1,2)),hh=.8+1.6*hash(i,3,4),c=new THREE.Mesh(new THREE.CylinderGeometry(0,.28+.25*hash(i,5,6),hh,5),CRYM);
+      c.position.set(Math.cos(a)*d,h/2+hh/2-.1,Math.sin(a)*d);c.rotation.set((hash(i,7,8)-.5)*.6,0,(hash(i,9,1)-.5)*.6);g.add(c);}
+    for(let i=0;i<9;i++){const a=i*.7+1,hh=.5+.7*hash(i,2,9),y=-h/2+2.2+(h-3)*hash(i,4,1),rr=r*(1.05+.12*Math.sin(((y+h/2)/h)*Math.PI)),c=new THREE.Mesh(new THREE.CylinderGeometry(0,.18,hh,5),CRYM);
+      c.position.set(Math.cos(a)*rr,y,Math.sin(a)*rr);c.rotation.z=Math.cos(a)*-1.1;c.rotation.x=Math.sin(a)*1.1;g.add(c);}}
+  else{// crystal columns side by side along the box's long side
+    const along=s.w>=s.d?'x':'z',L=Math.max(s.w,s.d),W=Math.min(s.w,s.d),n=Math.max(2,Math.ceil(L/.85));
+    for(let i=0;i<n;i++){const t=-L/2+(i+.5)*L/n,rad=Math.max(W*.62,L/n*.62)+.06*hash(i,1,1),cut=hash(i,2,3)<.45?.4+1.1*hash(i,4,5):0,ch=h-cut;
+      // every column gets its own top and bottom height, so that no two caps lie in the same plane (no flicker)
+      const sink=.04+.09*(i%4),ch2=ch-.025*(i%3)+sink,c=new THREE.Mesh(new THREE.CylinderGeometry(rad,rad*1.05,ch2,6),i%3?CRYM:side);c.position.set(along==='x'?t:0,-h/2-sink+ch2/2,along==='x'?0:t);c.rotation.y=hash(i,6,7)+i*.37;g.add(c);
+      if(cut>0){const tip=new THREE.Mesh(new THREE.CylinderGeometry(0,rad*.97,cut*.95+.12,6),CRYM);tip.position.set(c.position.x,-h/2+ch-.12+(cut*.95+.12)/2,c.position.z);tip.rotation.y=c.rotation.y;g.add(tip);}}}
+  return g;}
 function buildFlat(pl,d){
   pl.c=new V(...(d.c||[0,0,0]));const r=d.rot||[0,0,0];pl.q=new THREE.Quaternion().setFromEuler(new THREE.Euler(r[0],r[1],r[2]));pl.qi=pl.q.clone().invert();
   pl.up=Y.clone().applyQuaternion(pl.q).normalize();pl.range=d.range||8;
@@ -774,7 +804,8 @@ function buildFlat(pl,d){
   pl.shapes.forEach(s=>{const ex=(s.kind==='disc'?s.r:s.w/2)+(s.move?s.move.amp:0),ez=(s.kind==='disc'?s.r:s.d/2)+(s.move?s.move.amp:0),ay=s.move&&s.move.ax==='y'?s.move.amp:0;
     x0=Math.min(x0,s.x-ex);x1=Math.max(x1,s.x+ex);z0=Math.min(z0,s.z-ez);z1=Math.max(z1,s.z+ez);y1=Math.max(y1,s.top+ay);mt=Math.min(mt,s.top-ay);
     if(d.noMesh)return;const k=s.ice?'ice':s.move?'mover':(d.theme||'jardin'),top=M(k,0),side=M(k,1);let m;
-    if(s.kind==='box')m=new THREE.Mesh(new THREE.BoxGeometry(s.w,s.h,s.d),[side,side,top,side,side,side]);
+    if(s.look)m=organicShape(s,top,side);
+    else if(s.kind==='box')m=new THREE.Mesh(new THREE.BoxGeometry(s.w,s.h,s.d),[side,side,top,side,side,side]);
     else{m=new THREE.Mesh(new THREE.CylinderGeometry(s.r,s.r*.94,s.h,Math.max(10,Math.round(s.r*7))),[side,top,side]);
       if(!s.move&&s.r>=1.2){const cone=new THREE.Mesh(new THREE.ConeGeometry(s.r*.85,s.r*1.2,7),side);cone.rotation.x=Math.PI;cone.position.y=-s.h/2-s.r*.6;m.add(cone);}}
     if(s.move){const rim=new THREE.Mesh(s.kind==='box'?new THREE.BoxGeometry(s.w+.08,.12,s.d+.08):new THREE.CylinderGeometry(s.r+.05,s.r+.05,.12,20),new THREE.MeshBasicMaterial({color:0xfff2b0}));rim.position.y=s.h/2-.1;m.add(rim);}
@@ -789,7 +820,7 @@ function buildFlat(pl,d){
     pl.bars.push(Object.assign({},b,{a:0,g:bg}));});
   (d.deco||[]).forEach(([k,x,z,top])=>{
     if(k==='mark'){[x,z,top]=snapDeco(pl,x,z,top,1.3);const mk=new THREE.Mesh(new THREE.RingGeometry(.9,1.25,24),new THREE.MeshBasicMaterial({color:0xffa8e0,transparent:true,opacity:.75,side:THREE.DoubleSide}));mk.rotation.x=-Math.PI/2;mk.position.set(x,top+.05,z);g.add(mk);return;}
-    const [o,r,h]=decoMake[k]();{const n=snapDeco(pl,x,z,top,r);if(window.__decoLog&&(Math.abs(n[0]-x)+Math.abs(n[1]-z)+Math.abs(n[2]-top)>.01))window.__decoLog.push([levelId,k,x,z,top,n.map(v=>+v.toFixed(2))]);[x,z,top]=n;}o.position.set(x,top,z);o.rotation.y=rnd()*6.28;g.add(o);pl.obs.push({p:toW(pl,new V(x,top,z)),r,h});});
+    const [o,r,h]=decoMake[k]();{const n=snapDeco(pl,x,z,top,r);if(window.__decoLog&&(Math.abs(n[0]-x)+Math.abs(n[1]-z)+Math.abs(n[2]-top)>.01))window.__decoLog.push([levelId,k,x,z,top,n.map(v=>+v.toFixed(2))]);[x,z,top]=n;}o.position.set(x,top,z);o.rotation.y=rnd()*6.28;g.add(o);const ob={p:toW(pl,new V(x,top,z)),r,h};pl.obs.push(ob);if(k==='crystal')(pl.crys=pl.crys||[]).push({o,ob});});
   pl.spikes=[];(d.spikes||[]).forEach(([x,z,w,dd,per,ph])=>{const top=groundUnder(pl,new V(x,1e4,z));
     const plate=new THREE.Mesh(new THREE.BoxGeometry(w,.06,dd),mat(0x2e2838));plate.position.set(x,top+.03,z);g.add(plate);
     const grp=new THREE.Group();grp.position.set(x,top,z);g.add(grp);const sm=new THREE.MeshStandardMaterial({color:0xc8cce0,metalness:.8,roughness:.25,flatShading:true});
@@ -800,6 +831,11 @@ function buildFlat(pl,d){
     const R=48,C=new V(14,d.lava-78,46);lavaSun(C,R,world);
     const warm=new THREE.DirectionalLight(0xffb070,.35);warm.position.copy(C).negate();warm.position.set(-C.x,-1,-C.z).multiplyScalar(-1);warm.position.copy(C);warm.target.position.set(0,0,30);world.add(warm,warm.target);}
 }
+// a low ceiling right above her head: she has to stay crouched (or keep sliding) to get through
+function ctlSit(){return st.started&&!st.done&&!st.menu&&!st.talk&&!st.cine&&!st.opening;}
+function roofOver(pl){if(!pl||!pl.flat)return false;const lp=toL(pl,st.pos);return pl.shapes.some(s=>{const bot=sTop(s)-s.h;return bot>lp.y+.5&&bot<lp.y+1.45&&inFoot(s,lp.x,lp.z,.05);});}
+// wall contact in the air (for the wall slide and the wall jump)
+function wallTouch(n){st.wallN=(st.wallN||new V()).copy(n);st.wallT=.12;}
 // physics on a flat body, all in its local frame: walls, ceilings, ground, moving platforms, rotating bars
 function flatPhys(pl,prevP,dt,want,ctl){
   changeUp(pl.up.clone());st.vt.addScaledVector(pl.up,-st.vt.dot(pl.up));
@@ -810,9 +846,9 @@ function flatPhys(pl,prevP,dt,want,ctl){
       if(u>=1){lp.y=L.top;st.ledge=null;st.pos.copy(toW(pl,lp));st.grounded=true;st.gS=L.s;st.landT=9;st.airSpun=false;st.sq=-.08;st.sqv=0;st.lastSafe={pi:P.indexOf(pl),pos:st.pos.clone(),up:pl.up.clone()};}
       else{st.pos.copy(toW(pl,lp));st.grounded=false;}return;}
     st.pos.copy(toW(pl,new V(L.hx,L.top-1.45,L.hz)));st.grounded=false;return;}
-  const lp=toL(pl,st.pos),pp=toL(pl,prevP),R=.3,HEAD=1.45;
+  const lp=toL(pl,st.pos),pp=toL(pl,prevP),R=.3,HEAD=st.grounded&&(st.crouch||st.slide)?.8:1.45;
   for(const o of pl.obs){const ol=o.l||(o.l=toL(pl,o.p));if(lp.y>ol.y+o.h||lp.y+1.4<ol.y)continue;const dx=lp.x-ol.x,dz=lp.z-ol.z,l=Math.hypot(dx,dz),min=o.r+.3;
-    if(l<min){let nx=1,nz=0;if(l>1e-4){nx=dx/l;nz=dz/l;}lp.x+=nx*(min-l);lp.z+=nz*(min-l);const n=new V(nx,0,nz).applyQuaternion(pl.q),into=st.vt.dot(n);
+    if(l<min){let nx=1,nz=0;if(l>1e-4){nx=dx/l;nz=dz/l;}lp.x+=nx*(min-l);lp.z+=nz*(min-l);const n=new V(nx,0,nz).applyQuaternion(pl.q),into=st.vt.dot(n);if(!st.grounded)wallTouch(n);
       if(into<0){st.vt.addScaledVector(n,-into);const side=n.clone().cross(st.up),sg=side.dot(want)<0?-1:1;st.vt.addScaledVector(side,-into*.9*sg);}}}
   for(const s of pl.shapes){const top=sTop(s),bot=top-s.h;
     if(lp.y>=top-.02||lp.y+HEAD<=bot)continue;
@@ -820,7 +856,7 @@ function flatPhys(pl,prevP,dt,want,ctl){
     if(pp.y>=top-.06-(s.move?Math.abs(s.dOff.y)+.05:0))continue;   // coming from above: that's a landing
     if(st.grounded&&top-lp.y<=.36)continue;                            // small step: walk up it
     if(pp.y+HEAD<=bot+.06+Math.abs(s.dOff.y)&&st.vr>0){lp.y=bot-HEAD;st.vr=0;continue;}  // bonk under a ceiling
-    lp.x+=po[0]*po[2];lp.z+=po[1]*po[2];const n=new V(po[0],0,po[1]).applyQuaternion(pl.q),into=st.vt.dot(n);
+    lp.x+=po[0]*po[2];lp.z+=po[1]*po[2];const n=new V(po[0],0,po[1]).applyQuaternion(pl.q),into=st.vt.dot(n);if(!st.grounded)wallTouch(n);
     if(ctl&&!st.grounded&&st.vr<0&&!s.move&&!st.pound&&!(st.flyT>0)&&!(st.ledgeCd>0)&&!st.ledge&&top-lp.y>.9&&top-lp.y<1.75&&!pl.shapes.some(o=>o!==s&&sTop(o)>top+.1&&sTop(o)-o.h<top+1.6&&inFoot(o,lp.x-po[0]*.6,lp.z-po[1]*.6,.1))){
       st.ledge={s,top,nx:po[0],nz:po[1],hx:lp.x,hz:lp.z,t:0};st.longJ=false;st.spinT=0;st.flipDir=0;st.sideF=0;st.facing.copy(n).negate();st.sq=.1;st.sqv=0;beep(300,520,.12,'triangle',.08);}
     if(into<0)st.vt.addScaledVector(n,-into);}
@@ -844,7 +880,7 @@ function flatPhys(pl,prevP,dt,want,ctl){
   if(!st.grounded&&ctl&&lp.y<pl.minTop-12){if(LV.hub){resetMoves();const ls=st.lastSafe;st.float={t:0,from:st.pos.clone(),to:ls.pos.clone(),up:ls.up.clone(),pi:ls.pi};st.planet=ls.pi;changeUp(ls.up.clone());st.vt.set(0,0,0);st.vr=0;bubble.visible=true;beep(500,900,.6,'sine',.08);}
     else die('void');}
   return hgt;}
-function land(){const imp=-st.vr;if(st.vr<0)st.vr=0;if(!st.grounded){const k=Math.min(1,Math.max(0,imp)/16);st.landK=k;st.sq=-.05-.1*k;st.sqv=0;if(st.jumpN!==1&&st.jumpN!==2)dust(6+Math.round(k*8),.5+k);st.landT=0;st.longJ=false;st.flipDir=0;st.sideF=0;}st.grounded=true;st.airSpun=false;}
+function land(){const imp=-st.vr;if(st.vr<0)st.vr=0;if(!st.grounded){st.carry=null;if(st.longJ)st.ljChain={t:.2,v:st.vt.clone()};else st.ljChain=null;const k=Math.min(1,Math.max(0,imp)/16);st.landK=k;st.sq=-.05-.1*k;st.sqv=0;if(st.jumpN!==1&&st.jumpN!==2)dust(6+Math.round(k*8),.5+k);st.landT=0;st.longJ=false;st.flipDir=0;st.sideF=0;}st.grounded=true;st.airSpun=false;}
 // damage, lives
 function hurt(away){if(st.hurt>0||st.die)return;st.longJ=false;st.flipDir=0;st.sideF=0;st.pound=null;st.vt.copy(away).multiplyScalar(9);st.vr=7;st.grounded=false;st.hurt=2;beep(300,90,.3,'square',.08);
   {const b4=st.hp;st.hp=Math.max(0,st.hp-1);hudLife();hpPop(b4,st.hp);}if(st.hp<=0)die('hp');}
@@ -1219,7 +1255,7 @@ function buildLevel(id){
   LV.links.forEach(([a,b,at])=>{const A=P[a],B=P[b];if(A.flat)addPad(A,A.up,{to:b},0x5ff0ff,0x1890b0,toW(A,new V(...at)));else addPad(A,B.c.clone().sub(A.c).normalize(),{to:b},0x5ff0ff,0x1890b0);B.taken.push(A.c.clone().sub(B.c).normalize());});
   if(LV.hub)buildShip(P[0]);
   npc2.g.visible=!!LV.epi;if(LV.epi)buildEpilogue();if(LV.earth)buildEarth();
-  P.forEach(pl=>{for(let i=0;i<pl.n;i++){const [o,r,h]=decoMake[pl.deco](),d=freeDir(pl,.42*7/pl.r);placeOn(o,pl,d,0);o.rotateY(rnd()*6.28);world.add(o);pl.obs.push({p:o.position.clone(),r,h});}
+  P.forEach(pl=>{for(let i=0;i<pl.n;i++){const [o,r,h]=decoMake[pl.deco](),d=freeDir(pl,.42*7/pl.r);placeOn(o,pl,d,0);o.rotateY(rnd()*6.28);world.add(o);const ob={p:o.position.clone(),r,h};pl.obs.push(ob);if(pl.deco==='crystal')(pl.crys=pl.crys||[]).push({o,ob});}
     if(pl.deco==='tree')for(let i=0;i<8;i++){const [o,r,h]=decoMake.rock(),d=freeDir(pl,.35);placeOn(o,pl,d,0);world.add(o);pl.obs.push({p:o.position.clone(),r,h});}});
   // the mission's star: bigger, and pale blue if this file already has it
   if(LV.star){const S=LV.star,pl=P[S.on],holder=new THREE.Group(),had=gotIn(LV.galaxy).includes(LV.mission),m=new THREE.Mesh(starGeo,had?ghostMat:starMat);
@@ -1344,7 +1380,7 @@ function buildRocket(pl,obs,metal,glowM,rimArcs){const C=COMET,hullM=metal(0xe9e
     // two lanterns by the dome and a bench, then the floor's own touch
     [-1,1].forEach(sd=>{const p=at(-1.6,sd*5.6),post=new THREE.Mesh(new THREE.CylinderGeometry(.06,.08,1.8,6),metal(0x5a6480));post.position.set(p.x,f.y+.9,p.z);world.add(post);
       const l=new THREE.Mesh(new THREE.SphereGeometry(.22,8,6),f.g==='givre'?mat(0xd8f2ff,0x4aa8e0):f.g==='fort'?mat(0xffb0e0,0xa03080):warm);l.position.set(p.x,f.y+1.9,p.z);world.add(l);ob(p.x,f.y,p.z,.15,2);});
-    {const p=at(1.4,-5.2),b=new THREE.Group();b.position.copy(p);b.lookAt(P0.x,f.y,P0.z);world.add(b);
+    {const p=at(1.4,-5.2),b=new THREE.Group();b.position.copy(p);b.lookAt(P0.x,f.y,P0.z);world.add(b);SEATS.push({p:p.clone(),f:new V(P0.x-p.x,0,P0.z-p.z).normalize()});
      const seat=new THREE.Mesh(new THREE.BoxGeometry(1.6,.12,.5),wood);seat.position.y=.45;const back=new THREE.Mesh(new THREE.BoxGeometry(1.6,.5,.1),wood);back.position.set(0,.78,-.24);b.add(seat,back);
      [-.7,.7].forEach(x=>{const l=new THREE.Mesh(new THREE.BoxGeometry(.1,.45,.45),mat(0x6a4a2a));l.position.set(x,.22,0);b.add(l);});ob(p.x,f.y,p.z,.8,1);}
     if(f.g==='jardin'){// a little tree, flower pots
@@ -1435,7 +1471,7 @@ function buildLookout(pl,obs,metal,glowM){
      const post=new THREE.Mesh(new THREE.CylinderGeometry(.06,.08,.8,6),metal(0x5a6480));post.position.set(px,.4,pz);world.add(post);
      const l=new THREE.Mesh(new THREE.SphereGeometry(.11,8,6),i%2?mat(0xbff6ff,0x3a9ab0):warm);l.position.set(px,.86,pz);world.add(l);obs(px,pz,.12,.9);}
    // a bench at the outer edge looking back at the rocket, a lantern and two flower pots
-   {const p=C.clone().addScaledVector(o,1.6),bn=new THREE.Group();bn.position.copy(p);bn.lookAt(0,0,0);world.add(bn);
+   {const p=C.clone().addScaledVector(o,1.6),bn=new THREE.Group();bn.position.copy(p);bn.lookAt(0,0,0);world.add(bn);SEATS.push({p:p.clone(),f:new V(-p.x,0,-p.z).normalize()});
     const seat=new THREE.Mesh(new THREE.BoxGeometry(1.8,.12,.5),wood);seat.position.y=.45;const back=new THREE.Mesh(new THREE.BoxGeometry(1.8,.5,.1),wood);back.position.set(0,.78,-.24);bn.add(seat,back);
     [-.8,.8].forEach(x=>{const l=new THREE.Mesh(new THREE.BoxGeometry(.1,.45,.45),mat(0x6a4a2a));l.position.set(x,.22,0);bn.add(l);});obs(p.x,p.z,.85,1);}
    {const tg=new V(-o.z,0,o.x),p=C.clone().addScaledVector(o,.6).addScaledVector(tg,2.1),post=new THREE.Mesh(new THREE.CylinderGeometry(.06,.08,1.8,6),metal(0x5a6480));post.position.set(p.x,.9,p.z);world.add(post);
@@ -1602,7 +1638,7 @@ function buildShip(pl){
    const ic=new THREE.Mesh(new THREE.ConeGeometry(3,3.6,9),mat(0x8a6a4a));ic.rotation.x=Math.PI;ic.position.set(-10,3.3,18.5);world.add(ic);
    const bench=new THREE.Group();bench.position.set(-10.3,6.5,20.8);world.add(bench);const wood=mat(0xb07a4a);
    const seat=new THREE.Mesh(new THREE.BoxGeometry(1.8,.12,.55),wood);seat.position.y=.45;const back=new THREE.Mesh(new THREE.BoxGeometry(1.8,.5,.1),wood);back.position.set(0,.8,.25);bench.add(seat,back);
-   [-.75,.75].forEach(x=>{const l=new THREE.Mesh(new THREE.BoxGeometry(.1,.45,.5),mat(0x6a4a2a));l.position.set(x,.22,0);bench.add(l);});bench.rotation.y=Math.PI;pl.obs.push({p:new V(-10.3,6.5,20.8),r:.9,h:1});
+   [-.75,.75].forEach(x=>{const l=new THREE.Mesh(new THREE.BoxGeometry(.1,.45,.5),mat(0x6a4a2a));l.position.set(x,.22,0);bench.add(l);});bench.rotation.y=Math.PI;pl.obs.push({p:new V(-10.3,6.5,20.8),r:.9,h:1});SEATS.push({p:new V(-10.3,6.5,20.8),f:new V(0,0,1)});
    const lp2=new THREE.Mesh(new THREE.CylinderGeometry(.06,.08,2.2,6),metal(0x5a6480));lp2.position.set(-12.6,7.6,19.4);world.add(lp2);
    const lan=new THREE.Mesh(new THREE.SphereGeometry(.26,10,8),mat(0xfff2b0,0xffc040));lan.position.set(-12.6,8.8,19.4);world.add(lan);pl.obs.push({p:new V(-12.6,6.5,19.4),r:.25,h:2.4});
    // star fountain
@@ -1938,7 +1974,7 @@ function padLoop(){requestAnimationFrame(padLoop);
     padPrev=now;return;}
   padZoom=(PADACT.some(a=>padOf(a)===7)||!now[7]?0:1)-(PADACT.some(a=>padOf(a)===5)||!now[5]?0:1);
   if(stick.id==null){stick.x=Math.max(-1,Math.min(1,lx));stick.y=Math.max(-1,Math.min(1,-ly));}
-  if(st.freeCam){fcPad={rx,ry};}else if(st.started&&!st.shot&&(rx||ry)){st.camF.applyAxisAngle(st.up,-rx*.045);st.pitch=Math.min(1.15,Math.max(-.7,st.pitch+ry*.02));}
+  if(st.freeCam){fcPad={rx,ry};}else if(st.started&&!st.shot&&(rx||ry)){st.camF.applyAxisAngle(st.up,-rx*.045);if(Math.abs(rx)>.05)st.camUser=.35;st.pitch=Math.min(1.15,Math.max(-.7,st.pitch+ry*.02));}
   [['jump','Space'],['spin','KeyE'],['crouch','KeyC'],['cam','KeyQ'],['pause','Enter']].forEach(([a,c])=>{const i=padOf(a);if(down(i))synth('keydown',c);if(up(i))synth('keyup',c);});
   [[12,'ArrowUp'],[13,'ArrowDown'],[14,'ArrowLeft'],[15,'ArrowRight']].forEach(([i,c])=>{if(PADACT.some(a=>padOf(a)===i))return;if(down(i))synth('keydown',c);if(up(i))synth('keyup',c);});
   padPrev=now;}
@@ -1984,10 +2020,10 @@ function heroAnim(dt){const R=heroRig;if(!R||!R.root.parent)return;const A=R.an,
   const mag=st.vt.length(),run=st.grounded?Math.min(1,mag/SPEED):0,air=!st.grounded&&!st.ledge&&!st.flight;
   const tuck=air&&((st.flipDir&&st.flip<.85)||(st.pound&&st.pound.t<.26))?1:0,side=air&&st.sideF?1:0,sup=air&&st.longJ?1:0,crouch=(1-st.crouchS)/.32;
   const rise=air&&!tuck&&!sup&&st.vr>0?1:0,fall=air&&!tuck&&!sup&&!st.pound&&st.vr<=0?1:0,landD=st.landT<.25?(st.landK||0)*Math.sin(Math.min(1,st.landT/.25)*Math.PI):0;
-  const T2={run,tuck,side,sup,crouch:Math.max(crouch,landD*.8),rise,fall,pound:st.pound&&st.pound.t>=.26?1:0,ledge:st.ledge?1:0,sleep:st.sleepW||0,spin:st.spinT>0?1:0,
-    idle:st.idleW||0,vr:Math.max(-1,Math.min(1,st.vr/15))};
+  const T2={run,tuck,side,sup,crouch:Math.max(crouch,landD*.8),rise,fall,pound:st.pound&&st.pound.t>=.26?1:0,ledge:st.ledge?1:0,wall:st.wallS&&!st.grounded?1:0,slide:st.slide&&st.grounded?1:0,crawl:st.crawl?1:0,sleep:st.sleepW||0,spin:st.spinT>0?1:0,
+    sit:st.sit?st.sit.k||0:0,idle:st.idleW||0,vr:Math.max(-1,Math.min(1,st.vr/15))};
   for(const key in T2)A[key]=lerpK(A[key]||0,T2[key],key==='crouch'?Math.min(1,dt*20):k);
-  A.walk=st.walk;A.t=T;A.idleT=st.idle||0;
+  A.walk=st.walk;A.t=T;A.idleT=st.idle||0;A.sitP=st.sit?st.sitP:null;
   // idle scenes: one at random every 6 to 9 seconds, never the same twice in a row, none just before sleeping
   schedIdle(A,A.idleT,IDLE_SC,25,6,3);
   // the game squashes the whole body to crouch: the model bends its knees instead
@@ -1997,7 +2033,7 @@ function heroAnim(dt){const R=heroRig;if(!R||!R.root.parent)return;const A=R.an,
   // side flip: a cartwheel in the air, arms and legs spread wide like a star so the sideways turn reads clearly
   if(A.side>.05){[0,1].forEach(i=>{arms[i].rotation.x*=1-A.side;arms[i].rotation.z=lerpK(arms[i].rotation.z,i?1.55:-1.55,A.side);});}}
 function poseRig(R){if(!R.root.parent)return;const A=R.an,d={},a0=R.arms[0].rotation,a1=R.arms[1].rotation,f0=R.feet[0].rotation.x,f1=R.feet[1].rotation.x,h=R.head.rotation,bs=R.head.userData.base||{x:0,y:0,z:0};
-  const side=A.side||0,run=A.run||0,w=A.walk||0,T=A.t||performance.now()/1000,tuck=A.tuck||0,sup=A.sup||0,cr=A.crouch||0,rise=A.rise||0,fall=A.fall||0,sl=A.sleep||0,idle=A.idle||0,spin=A.spin||0,vr=A.vr||0,ledge=A.ledge||0,pnd=A.pound||0;
+  const side=A.side||0,run=A.run||0,w=A.walk||0,T=A.t||performance.now()/1000,tuck=A.tuck||0,sup=A.sup||0,cr=A.crouch||0,rise=A.rise||0,fall=A.fall||0,sl=A.sleep||0,idle=A.idle||0,spin=A.spin||0,vr=A.vr||0,ledge=A.ledge||0,pnd=A.pound||0,wal=A.wall||0,sld=A.slide||0,crl=A.crawl||0,sit=A.sit||0;
   // idle: weight shifts from one leg to the other, then little scenes while Alba waits
   // picked at random, with pauses in between (rocks on her heels, stretches, fixes her hood, gazes at the stars, dances)
   const it=A.idleT==null?-1:A.idleT,iw=idle*(1-run)*(1-sl),env=(a,b)=>it<a||it>b?0:Math.min(1,(it-a)/.7,(b-it)/.7);
@@ -2027,32 +2063,36 @@ function poseRig(R){if(!R.root.parent)return;const A=R.an,d={},a0=R.arms[0].rota
     kn+=fall*.25;th+=fall*(ph>0?-.12:.08);
     th=lerpK(th,ph>0?-.2:.1,ledge*.7);kn+=ledge*.25;
     th=lerpK(th,-.9,sl);kn=lerpK(kn,1.5,sl);
+    kn+=wal*(ph>0?1.2:.3);
+    th=lerpK(th,ph>0?-1.35:-.15,sld);kn=lerpK(kn,ph>0?.15:1.9,sld);
+    th=lerpK(th,f,crl);kn=lerpK(kn,1.55,crl);
+    th=lerpK(th,-1.5,sit);kn=lerpK(kn,1.38,sit);if(A.sitP)kn+=(ph>0?A.sitP.kn0:A.sitP.kn1)*sit;
     th=lerpK(th,0,pnd);kn=lerpK(kn,.1,pnd);
     th=lerpK(th,0,side);kn=lerpK(kn,.08,side);
     return [th,kn];};
   const [t0,k0]=leg(f0,1),[t1,k1]=leg(f1,-1);
-  d.CuisseR=rq(t0,0,-.5*side);d.CuisseL=rq(t1,0,.5*side);d.TibiaR=rq(t0+k0,0,-.5*side);d.TibiaL=rq(t1+k1,0,.5*side);
-  d.PiedR=rq(run*.3*Math.max(0,Math.sin(w))+tuck*.5+sup*.6+fall*.25+rock+toe,0,0);d.PiedL=rq(run*.3*Math.max(0,-Math.sin(w))+tuck*.5+sup*.6+fall*.25+rock+toe,0,0);
+  const SPz0=A.sitP?A.sitP.z0*sit:0,SPz1=A.sitP?A.sitP.z1*sit:0;d.CuisseR=rq(t0,0,-.5*side+SPz0);d.CuisseL=rq(t1,0,.5*side+SPz1);d.TibiaR=rq(t0+k0,0,-.5*side+SPz0*2.2);d.TibiaL=rq(t1+k1,0,.5*side+SPz1*2.2);
+  d.PiedR=rq(run*.3*Math.max(0,Math.sin(w))+tuck*.5+sup*.6+fall*.25+rock+toe+-.55*sit,0,0);d.PiedL=rq(run*.3*Math.max(0,-Math.sin(w))+tuck*.5+sup*.6+fall*.25+rock+toe+-.55*sit,0,0);
   // spine: lean into the run, counter-twist with the steps, breathe; crouch and tuck curl forward
-  const lean=run*.16+cr*.3+tuck*.35+sup*.25-fall*.05+sl*.2+lean2;
+  const lean=run*.16+cr*.3+tuck*.35+sup*.25-fall*.05+sl*.2-wal*.12-sld*.75-crl*.3*(cr)+(A.sitP?A.sitP.lean*sit:0)+lean2;
   d.Bassin=rq(-rock*.2,-Math.sin(w)*.12*run+hipY,hipZ);
   d.Dos=rq(lean*.5,-Math.sin(w)*.12*run-hipY*.6,-hipZ*1.3).premultiply(d.Bassin);
   d.Poitrine=rq(lean*.5+Math.sin(T*2.4)*.025*(1-run),Math.sin(w)*.2*run,0).premultiply(d.Dos);
   // arms (from the game) hang from the chest; elbows bend while running and when tucked
   d.BrasR=d.Poitrine.clone().multiply(rq(ax0,0,az0)).multiply(QZp);d.BrasL=d.Poitrine.clone().multiply(rq(ax1,0,az1)).multiply(QZm);
-  const el=(.22+run*.75+tuck*1.2+cr*.5+sl*.9)*(1-spin*.85)*(1-sup*.8)*(1-side*.9);
+  const el=(A.sitP?A.sitP.el:.7)*sit+(.22+run*.75+tuck*1.2+cr*.5+sl*.9)*(1-spin*.85)*(1-sup*.8)*(1-side*.9);
   d.Avant_brasR=d.BrasR.clone().multiply(rq(0,el+e0,0));d.Avant_brasL=d.BrasL.clone().multiply(rq(0,-el-e1,0));
-  d.MainR=d.Avant_brasR.clone();d.MainL=d.Avant_brasL.clone();
+  {const hs=A.sitP?1.4*sit:0;d.MainR=d.Avant_brasR.clone().multiply(rq(hs,0,0));d.MainL=d.Avant_brasL.clone().multiply(rq(hs,0,0));}// seated: palms turned down onto the thighs
   // head: the game's turns, plus a little bob, looking down when crouched
-  d.Tete=d.Poitrine.clone().multiply(rq(h.x-bs.x-lean*.4+cr*.15-sup*.4+hx,h.y-bs.y+hy,h.z-bs.z+hz));d.Cou=d.Poitrine.clone();
+  d.Tete=d.Poitrine.clone().multiply(rq(h.x-bs.x-lean*.4+cr*.15*(1-crl)-sup*.4+hx-.55*crl+(A.sitP?(A.sitP.hx||0)*sit:0),h.y-bs.y+hy+(A.sitP?(A.sitP.hy||0)*sit:0),h.z-bs.z+hz+(A.sitP?(A.sitP.hz||0)*sit:0)));d.Cou=d.Poitrine.clone();
   // hair and skirt: they trail behind the motion and float up while falling
-  const hair=(R.tail.rotation.x-.05)*.8+fall*Math.max(0,-vr)*.6-rise*.15+tuck*.4+spin*.35;
+  const hair=(R.tail.rotation.x-.05)*.8+fall*Math.max(0,-vr)*.6-rise*.15+tuck*.4+spin*.35+crl*(1.4);
   d.Cheveux_AR=d.Tete.clone().multiply(rq(hair,0,0));
   const flare=fall*Math.max(0,-vr)*.55+spin*.55+tuck*.2+side*.35,sw=Math.sin(T*9)*.05*spin;
   d.Jupe_AVR=d.Bassin.clone().multiply(rq(Math.min(0,t0)*.55-flare,0,-flare*.5+sw));d.Jupe_AVL=d.Bassin.clone().multiply(rq(Math.min(0,t1)*.55-flare,0,flare*.5-sw));
   d.Jupe_ARR=d.Bassin.clone().multiply(rq(Math.max(0,t0)*.55+flare,0,-flare*.5-sw));d.Jupe_ARL=d.Bassin.clone().multiply(rq(Math.max(0,t1)*.55+flare,0,flare*.5+sw));
   // hips go down when crouching or landing, so that the feet stay on the ground
-  if(R.bones.Racine){R.bones.Racine.position.y=-.2*cr+.02*Math.sin(w*2)*run+lift;R.bones.Racine.position.x=hipZ*.25;}
+  if(R.bones.Racine){R.bones.Racine.position.y=-.2*cr-.3*sld+.02*Math.sin(w*2)*run+lift;R.bones.Racine.position.x=hipZ*.25;}
   const cur={};for(const k of R.order){const b=R.bones[k],pk=R.parentOf[k],pq=pk?cur[pk]:null;
     if(d[k]){const t=d[k].clone().multiply(R.restModel[k]);b.quaternion.copy(pq?_rq.copy(pq).invert().multiply(t):t);cur[k]=t;}
     else{b.quaternion.copy(R.restLocal[k]);cur[k]=pq?pq.clone().multiply(R.restLocal[k]):R.restLocal[k].clone();}}}
@@ -2167,6 +2207,13 @@ const HURT_RED=new THREE.Color(0xff2a2a);
 const ghostMat=new THREE.MeshStandardMaterial({color:0x9fd8ff,emissive:0x1a4a70,transparent:true,opacity:.6,flatShading:true,roughness:.4});
 const spinners=[];
 const parts=[],partGeo=new THREE.IcosahedronGeometry(.12,0);
+// crystals break with a spin, a ground pound or a slide: shards fly off with a little glassy chime
+function breakCrystals(){const hit=st.spinT>0?1.25:st.pound?1.3:st.slide&&st.grounded?.8:0;if(!hit)return;
+  for(const pl of P){if(!pl.crys)continue;for(const c of pl.crys){if(c.dead)continue;const d=st.pos.distanceTo(c.ob.p);if(d>c.ob.r+hit)continue;
+    c.dead=true;c.o.visible=false;const at=c.ob.p.clone(),up=pl.flat?pl.up.clone():at.clone().sub(pl.c).normalize();c.ob.p.set(1e5,1e5,1e5);
+    for(let i=0;i<22;i++){const v=new V((Math.random()-.5)*2,0,(Math.random()-.5)*2);v.addScaledVector(up,-v.dot(up));v.multiplyScalar(2.6).addScaledVector(up,2+Math.random()*3);
+      emit(at.clone().addScaledVector(up,.3+Math.random()*.9),v,.6+Math.random()*.4,i%3?(i%2?0x7fd8ff:0xc9a6ff):0xffffff,.35+Math.random()*.25,-.4);}
+    [1760,2350,1980,2640].forEach((f,i)=>setTimeout(()=>beep(f,f*.82,.22,'sine',.045),i*45));beep(900,300,.12,'triangle',.05);}}}
 function emit(pos,vel,life,col,size,grow){let p=parts.find(x=>x.life<=0);
   if(!p){if(parts.length>=90)return;p={m:new THREE.Mesh(partGeo,new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,depthWrite:false})),vel:new V()};scene.add(p.m);parts.push(p);}
   p.m.position.copy(pos);p.vel.copy(vel);p.life=p.max=life;p.size=size;p.grow=grow;p.m.material.color.setHex(col);p.m.visible=true;}
@@ -2187,10 +2234,10 @@ const shadow=new THREE.Mesh(new THREE.CircleGeometry(.5,14),new THREE.MeshBasicM
 // state
 const G=26,JUMP=11,SPEED=7.2;
 const st={pos:new V(),vt:new V(),vr:0,planet:0,grounded:true,up:Y.clone(),sUp:Y.clone(),facing:new V(0,0,1),camF:new V(0,0,1),pitch:.42,flight:null,cool:0,time:0,started:false,done:false,jumpBuf:0,walk:0,spinBuf:0,spinT:0,spinCd:0,airSpun:false,hurt:0,crouch:false,jumpN:0,landT:9,longJ:false,flip:0,flipDir:0,crouchS:1,touchCrouch:false};
-function resetMoves(){st.pound=null;st.poundHit=0;st.ledge=null;st.longJ=false;st.flip=0;st.flipDir=0;st.sideF=0;st.sideA=0;st.sq=0;st.sqv=0;st.spinT=0;st.crouch=false;st.skidT=0;}
+function resetMoves(){st.slide=null;st.ljChain=null;st.carry=null;st.wallS=0;st.wallT=0;st.wallJT=0;st.pound=null;st.poundHit=0;st.ledge=null;st.longJ=false;st.flip=0;st.flipDir=0;st.sideF=0;st.sideA=0;st.sq=0;st.sqv=0;st.spinT=0;st.crouch=false;st.skidT=0;}
 function enterLevel(id){
   resetMoves();
-  if(st.flyT>0||st.hasFeather){st.flyT=0;st.hasFeather=false;wings.visible=false;}st.epi=null;if(st.intro){st.intro=null;hero.visible=true;}buildLevel(id);
+  if(st.flyT>0||st.hasFeather){st.flyT=0;st.hasFeather=false;wings.visible=false;}st.epi=null;if(st.intro){st.intro=null;hero.visible=true;}SEATS.length=0;st.sit=null;buildLevel(id);
   const sp=LV.spawn;st.planet=sp&&sp.on!==undefined?sp.on:0;const SP=P[st.planet];if(sp&&sp.at)st.pos.copy(toW(SP,new V(...sp.at)));else if(sp)st.pos.copy(sp);else st.pos.copy(SP.c).addScaledVector(Y,SP.r*.992);
   {const u=upAt(SP,st.pos);st.up.copy(u);st.sUp.copy(u);st.lastSafe={pi:st.planet,pos:st.pos.clone(),up:u.clone()};}st.die=null;st.hp=3;st.gS=null;st.cine=false;if(!(st.arrive&&st.arrive.first))st.shot=null;$('bosstitle').classList.remove('on');hudLife();st.float=null;bubble.visible=false;st.vt.set(0,0,0);st.vr=0;st.facing.set(0,0,1);st.camF.set(0,0,1);
   st.flight=null;st.warp=null;st.grounded=true;st.spinT=0;st.hurt=0;st.airSpun=false;st.cool=.6;st.idle=0;
@@ -2263,7 +2310,7 @@ const unpt=e=>{pts.delete(e.pointerId);if(pts.size<2)pinch=0;};canvas.addEventLi
 let drag=null;const stick={x:0,y:0,id:null};
 canvas.addEventListener('pointerdown',e=>{if(pts.size>=2)return;drag={id:e.pointerId,x:e.clientX,y:e.clientY};canvas.setPointerCapture(e.pointerId);canvas.focus();});
 canvas.addEventListener('pointermove',e=>{if(!drag||drag.id!==e.pointerId)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.x=e.clientX;drag.y=e.clientY;
-  if(st.freeCam){freeLook(-dx*.005,-dy*.005);return;}st.camF.applyAxisAngle(st.up,-dx*.006);st.pitch=Math.min(1.15,Math.max(-.7,st.pitch+dy*.004));});
+  if(st.freeCam){freeLook(-dx*.005,-dy*.005);return;}st.camF.applyAxisAngle(st.up,-dx*.006);if(Math.abs(dx)>1)st.camUser=.35;st.pitch=Math.min(1.15,Math.max(-.7,st.pitch+dy*.004));});
 canvas.addEventListener('pointerup',()=>drag=null);canvas.addEventListener('pointercancel',()=>drag=null);
 const stickEl=$('stick'),knob=$('knob');
 function stickMove(e){const r=stickEl.getBoundingClientRect();let x=(e.clientX-r.left-r.width/2)/(r.width/2),y=(e.clientY-r.top-r.height/2)/(r.height/2);const l=Math.hypot(x,y);if(l>1){x/=l;y/=l;}stick.x=x;stick.y=-y;knob.style.transform=`translate(${x*40}px,${y*40}px)`;}
@@ -2374,6 +2421,35 @@ function update(dt){
       if(t2>1.5&&!c.done){c.done=true;if(levelId==='cosmos:0'){st.cele=null;enterLevel('epilogue');}
         else if(c.win){st.cele=null;st.done=true;$('fade').classList.remove('on');$('wintxt').textContent='Les '+totalAll()+' étoiles de toutes les nébuleuses en '+fmt(st.time)+'. Tu peux faire mieux ?';$('win').hidden=false;}
         else{const first=c.first,g=String(levelId).split(':')[0];st.cele=null;st.arrive={t:0,first,dome:!first&&COMET.floors.some(f=>f.g===g)?g:null};enterLevel('hub');}}}}
+  else if(st.sit){const sp=st.sit,se=sp.s;sp.t+=dt;st.vt.set(0,0,0);st.vr=0;st.grounded=true;st.idle=0;
+    // sitting down: she turns her back to the bench while stepping back, then lowers herself onto the seat, leaning forward a little
+    const front=se.p.clone().addScaledVector(se.f,.05),u1=Math.min(1,sp.t/.45),e1=u1*u1*(3-2*u1);st.pos.lerpVectors(sp.from,front,e1);
+    const tf=Math.min(1,sp.t/.35);st.facing.copy(sp.f0).lerp(se.f,tf*tf*(3-2*tf));if(st.facing.lengthSq()<1e-4)st.facing.copy(se.f);st.facing.normalize();st.camUser=(st.camUser||0)-dt;if(sp.t<1.4&&!(st.camUser>0)&&!sp.rise)st.camF.lerp(se.f,Math.min(1,dt*1.5)).normalize();
+    if(u1<1)st.walk+=dt*9*(1-u1);
+    const u2=Math.min(1,Math.max(0,(sp.t-.3)/.6));let k=u2*u2*(3-2*u2);
+    const ru=sp.rise!=null?Math.min(1,(sp.rise+=dt)/.6):0,re=ru*ru*(3-2*ru);if(sp.rise!=null){k*=1-re;st.pos.lerpVectors(front,se.p.clone().addScaledVector(se.f,1.05),re);st.walk+=dt*7*re;}sp.k=k;
+    body.position.set(0,-.17*k,0);body.rotation.set(0,0,0);body.scale.set(1,1,1);
+    // once seated: a posture picked at random, and little scenes now and then
+    if(!sp.base){sp.base='lap';sp.next=2.2+Math.random()*1.5;}
+    if(!sp.sc&&sp.t>sp.next){const all=['swing','stars','kick','look','stretch'].filter(x=>x!==sp.last);sp.sc=all[Math.floor(Math.random()*all.length)];sp.sA=sp.t;sp.sB=sp.t+(sp.sc==='swing'?5.5:4.2);}
+    if(sp.sc&&sp.t>sp.sB){sp.last=sp.sc;sp.sc=null;sp.next=sp.t+2.5+Math.random()*3;}
+    const u=sp.t-(sp.sA||0),env=sp.sc?Math.max(0,Math.min(1,u/.6,(sp.sB-sp.t)/.6))*(1-re):0,sc=sp.sc;
+    const P={kn0:0,kn1:0,z0:0,z1:0,lean:Math.sin(u2*Math.PI)*.35+Math.sin(re*Math.PI)*.5,hx:0,hy:0,el:.7};
+    // hands resting on her thighs, leaning forward a little
+    let ax0=-.9,az0=.2,ax1=-.9,az1=-.2;P.el=.4;P.lean+=.2*k;P.lean+=.12*k;
+    const mixA=(x0,z0,x1,z1,el,w)=>{ax0=lerpK(ax0,x0,w);az0=lerpK(az0,z0,w);ax1=lerpK(ax1,x1,w);az1=lerpK(az1,z1,w);P.el=lerpK(P.el,el,w);};
+    if(sc==='swing'){const w=Math.sin(u*3.4);P.kn0+=w*.42*env;P.kn1-=w*.42*env;P.hz=Math.sin(u*1.7)*.06*env;}
+    else if(sc==='stars'){mixA(.45,-.4,.45,.4,.05,env);P.lean-=.24*env;P.hx-=.6*env;}
+    else if(sc==='kick'){const kk=Math.max(0,Math.sin(u*5.2));P.kn0-=kk*.8*env;P.kn1-=kk*.8*env;mixA(.3,-.6,.3,.6,.1,env);if(faceRig)faceRig.joy=Math.max(faceRig.joy,.4*env);}
+    else if(sc==='look'){P.hy+=Math.sin(u*1.15)*.75*env;P.hx-=.08*env;}
+    else if(sc==='stretch'){const w=Math.sin(Math.min(1,u/3.6)*Math.PI);mixA(-.15,-2.7,-.15,2.7,.05,w*env);P.lean-=.12*w*env;P.hx-=.25*w*env;}
+    st.sitP=P;
+    arms[0].rotation.set(lerpK(0,ax0,k),0,lerpK(-.3,az0,k));arms[1].rotation.set(lerpK(0,ax1,k),0,lerpK(.3,az1,k));feet[0].rotation.x=-1.5*k;feet[1].rotation.x=-1.5*k;
+    // any move, jump or crouch: she gets up and steps off the bench
+    const mv=ctlSit()&&(st.jumpBuf>0||keys.KeyW||keys.KeyA||keys.KeyS||keys.KeyD||keys.ArrowUp||keys.ArrowDown||keys.ArrowLeft||keys.ArrowRight||Math.hypot(stick.x,stick.y)>.4||keys.KeyC||st.touchCrouch);
+    if(sp.t>.6&&mv&&sp.rise==null){st.jumpBuf=0;sp.rise=0;}
+    if(ru>=1){st.jumpBuf=0;st.sit=null;st.pos.copy(se.p).addScaledVector(se.f,1.05);st.grounded=true;body.position.set(0,0,0);}
+    heroAnim(dt);}
   else if(st.lift){const lf=st.lift;lf.t+=dt;st.vt.set(0,0,0);st.vr=0;st.grounded=false;
     // Alba floats along the curved trail of light, then settles onto the lookout
     {const D=4.6,u=Math.min(1,lf.t/D),e=u<.5?2*u*u:1-2*(1-u)*(1-u);st.pos.copy(LIFT.curve.getPointAt(e)).addScaledVector(Y,-.5*(u>.9?(u-.9)*10:0));
@@ -2418,12 +2494,21 @@ function update(dt){
     const f=tangent(st.camF,st.up),right=tmp.copy(f).cross(st.up);
     const want=tmp2.copy(f).multiplyScalar(iy).addScaledVector(right,ix);if(want.length()>1)want.normalize();want.multiplyScalar(SPEED*(st.flyT>0?1.6:1));
     // free flight (feather): Alba glides forward, left/right steers, up/down is inverted like a plane (push up to dive, pull down to climb), jump = speed boost
-    if(st.flyT>0&&!st.grounded){const fa=tangent(st.facing.clone(),st.up).normalize();fa.applyAxisAngle(st.up,-Math.max(-1,Math.min(1,ix))*dt*2.4);st.facing.copy(fa);
-      want.copy(fa).multiplyScalar(SPEED*1.6*(ctl&&(keys.Space||st.touchJump)?1.5:1));st.recenter=Math.max(st.recenter||0,.06);}
-    st.crouch=ctl&&st.grounded&&!!(keys.ControlLeft||keys.ControlRight||keys.KeyC||st.touchCrouch);
-    if(st.crouch)want.multiplyScalar(.35);
+    if(st.flyT>0&&!st.grounded){const fa=tangent(st.facing.clone(),st.up).normalize();fa.applyAxisAngle(st.up,-Math.max(-1,Math.min(1,ix))*dt*2.4);
+      // turning the camera while flying steers Alba too
+      st.camUser=(st.camUser||0)-dt;if(st.camUser>0){const cf=tangent(st.camF.clone(),st.up).normalize(),a=fa.angleTo(cf),sg=fa.clone().cross(cf).dot(st.up)<0?-1:1;fa.applyAxisAngle(st.up,sg*Math.min(a,dt*3.2));}st.facing.copy(fa);
+      want.copy(fa).multiplyScalar(SPEED*1.6*(ctl&&(keys.Space||st.touchJump)?1.5:1));if(!(st.camUser>0))st.recenter=Math.max(st.recenter||0,.06);}
+    {const ro=ctl&&st.grounded&&roofOver(pl);st.crouch=ctl&&st.grounded&&(!!(keys.ControlLeft||keys.ControlRight||keys.KeyC||st.touchCrouch)||ro);st.crawl=ro&&!st.slide;st.lowRoof=ro;}
+    {const sp=st.vt.length();if(st.crouch&&!st.slide&&!st.crWas&&sp>SPEED*.55)st.slide={t:0};st.crWas=st.crouch;
+     if(st.slide&&(!st.crouch||!st.grounded||sp<1.6)){st.slide=null;}
+     if(st.slide){st.slide.t+=dt;const dir=st.vt.clone().normalize();if(want.lengthSq()>.5){const wd=want.clone().normalize();const sg=dir.clone().cross(wd).dot(st.up)<0?-1:1;dir.applyAxisAngle(st.up,sg*Math.min(dir.angleTo(wd),dt*1.6));}
+       const ns=Math.max(0,sp-dt*(st.slide.t<.35?2:6.5));st.vt.copy(dir).multiplyScalar(ns);want.copy(st.vt);st.facing.copy(dir);
+       if(Math.random()<dt*30)emit(st.pos.clone().addScaledVector(st.up,.08).addScaledVector(dir,-.2),dir.clone().multiplyScalar(-.6).addScaledVector(st.up,.7),.35,0xf4f0ea,.55,1.4);}
+     else if(st.crawl)want.multiplyScalar(.42);else if(st.crouch)want.multiplyScalar(.35);}
+    if(st.ljChain){st.ljChain.t-=dt;if(st.ljChain.t<=0||!st.grounded)st.ljChain=null;}
     if(st.grounded)st.landT+=dt;
-    st.vt.lerp(want,1-Math.exp(-dt*(st.grounded?(st.gS&&st.gS.ice?1.3:st.crouch?5:st.vt.dot(want)<0?5:12):st.longJ?.15:st.jumpN>=2?2.5:4)));
+    st.vt.lerp(want,1-Math.exp(-dt*(st.grounded?(st.gS&&st.gS.ice?1.3:st.slide?60:st.crouch?5:st.vt.dot(want)<0?5:12):st.wallJT>0?.6:st.longJ?.15:st.jumpN>=2?2.5:4)));
+    if(st.carry){if(st.grounded&&st.carry.t>.1)st.carry=null;else{st.carry.t+=dt;const cap=16+(SPEED-16)*Math.min(1,st.carry.t/st.carry.T),l=st.vt.length();if(l>1e-3&&l<cap)st.vt.multiplyScalar(cap/l);if(st.carry.t>=st.carry.T)st.carry=null;}}
     if(want.lengthSq()>.5){const wd=want.clone().normalize(),fa=tangent(st.facing.clone(),st.up).normalize(),ang=fa.angleTo(wd);
       const sgn=fa.clone().cross(wd).dot(st.up)<0?-1:1;st.facing.copy(fa.applyAxisAngle(st.up,sgn*Math.min(ang,Math.max(dt*5,ang*(1-Math.exp(-dt*11))))));}
     // skid: pushing against your own momentum opens a short side-flip window
@@ -2437,10 +2522,14 @@ function update(dt){
     if(ctl&&st.jumpBuf>0&&st.grounded&&st.nearFeather){st.jumpBuf=0;takeFeather();}
     if(ctl&&st.jumpBuf>0&&st.grounded&&st.nearBook&&!st.canTalk){st.jumpBuf=0;readGuide();}
     if(ctl&&st.jumpBuf>0&&st.grounded&&st.nearDome){st.jumpBuf=0;openDome(st.nearDome);}
+    if(ctl&&st.jumpBuf>0&&st.grounded&&st.nearSeat&&!st.nearScope&&!st.canTalk){st.jumpBuf=0;st.sit={s:st.nearSeat,t:0,from:st.pos.clone(),f0:st.facing.clone()};st.vt.set(0,0,0);beep(420,300,.12,'sine',.05);}
     if(ctl&&st.jumpBuf>0&&st.grounded&&st.nearScope&&!st.canTalk){st.jumpBuf=0;useScope();}
     if(ctl&&st.jumpBuf>0&&st.grounded&&st.canTalk){st.jumpBuf=0;openTalk(LYRA_HOME[(st.homeTalk=(st.homeTalk||0)+1)%LYRA_HOME.length]);}
+    if(ctl&&st.jumpBuf>0&&st.grounded&&st.lowRoof)st.jumpBuf=0;// no jumping under a low ceiling (on all fours)
     if(ctl&&st.jumpBuf>0&&st.grounded){const spd=st.vt.length(),fw=tangent(st.facing.clone(),st.up);
-      if(st.crouch&&spd>SPEED*.25){// long jump: low and far
+      if(st.ljChain&&!st.crouch&&st.ljChain.v.lengthSq()>4){// a plain jump right after a long jump lands: it keeps the long jump's speed, which fades back to normal by the end of the jump
+        const v=tangent(st.ljChain.v.clone(),st.up).normalize().multiplyScalar(16);st.vr=JUMP;st.vt.copy(v);st.facing.copy(v).normalize();st.carry={t:0,T:2*JUMP/G};st.longJ=false;st.ljChain=null;st.slide=null;st.jumpN=1;st.flip=0;st.flipDir=0;beep(380,900,.22,'triangle',.12);}
+      else if(st.crouch&&spd>SPEED*.25){// long jump: low and far
         st.vr=8.5;st.vt.copy(fw).multiplyScalar(16);st.longJ=true;st.jumpN=0;st.flip=0;st.flipDir=0;beep(300,900,.25,'triangle',.12);}
       else if(st.crouch){// backflip: very high, small hop backwards
         st.vr=15.5;st.vt.copy(fw).multiplyScalar(-2.5);st.jumpN=0;st.flip=0;st.flipDir=-1;beep(330,1300,.3,'triangle',.12);}
@@ -2455,6 +2544,14 @@ function update(dt){
       if(!st.grounded&&st.longJ){st.longJ=false;const l=st.vt.length();if(l>SPEED*.8)st.vt.multiplyScalar(SPEED*.8/l);}
       if(!st.grounded){st.airSpun=true;st.vr=Math.max(st.vr,0)*.3+9;st.vt.multiplyScalar(1.15);puff.position.copy(st.pos);puff.quaternion.setFromUnitVectors(new V(0,0,1),st.up);puffT=.35;beep(260,900,.15,'triangle',.12);}beep(520,1500,.3,'sawtooth',.05);beep(780,2200,.3,'sine',.08);}
     // ground pound: press crouch in the air: Alba curls up in a short flip, hangs a moment, then drops straight down
+    // wall slide and wall jump (test): against a wall in the air she slides down slowly; jump kicks her off, away from the wall
+    st.wallT=(st.wallT||0)-dt;st.wallJT=Math.max(0,(st.wallJT||0)-dt);
+    {const onW=ctl&&pl.flat&&!st.grounded&&st.wallT>0&&st.wallN&&!st.ledge&&!st.pound&&!(st.flyT>0)&&!st.flight;
+     if(onW&&st.jumpBuf>0&&st.wallJT<=.12){const n=st.wallN;st.jumpBuf=0;st.vr=13.5;st.vt.copy(n).multiplyScalar(8.5);st.facing.copy(n);st.wallJT=.32;st.wallT=0;st.wallS=0;st.jumpN=0;st.airSpun=false;st.longJ=false;st.sideF=0;st.flipDir=0;st.flip=0;
+       for(let k=0;k<8;k++)emit(st.pos.clone().addScaledVector(st.up,.8+Math.random()*.6).addScaledVector(n,-.35),n.clone().multiplyScalar(-.6).addScaledVector(st.up,(Math.random()-.3)*1.5),.45,0xf4f0ea,.6,.4);beep(420,1100,.2,'triangle',.1);}
+     else if(onW&&st.vr<0&&st.wallJT<=0){if(!st.wallS)beep(240,180,.15,'sine',.04);st.wallS=1;st.vr=Math.max(st.vr,-3);st.facing.copy(st.wallN).negate();st.longJ=false;st.sideF=0;st.flipDir=0;
+       if(Math.random()<dt*14)emit(st.pos.clone().addScaledVector(st.up,1.1).addScaledVector(st.wallN,-.3),st.up.clone().multiplyScalar(.5),.3,0xf4f0ea,.5,.5);}
+     else st.wallS=0;}
     {const crNow=ctl&&!!(keys.ControlLeft||keys.ControlRight||keys.KeyC||st.touchCrouch);
      if(crNow&&!st.crPrev&&!st.grounded&&!st.pound&&!st.ledge&&!(st.flyT>0)&&!st.longJ&&!st.flight){st.pound={t:0};st.vt.set(0,0,0);st.vr=0;st.spinT=0;st.flipDir=0;st.sideF=0;beep(620,880,.12,'triangle',.07);}
      st.crPrev=crNow;}
@@ -2481,17 +2578,23 @@ function update(dt){
     arms[0].rotation.x=-Math.sin(st.walk)*.8*sw;arms[1].rotation.x=Math.sin(st.walk)*.8*sw;
     tail.rotation.x=.05+.25*Math.min(1,mag/SPEED)+Math.sin(st.walk*2)*.08*sw+(st.grounded?0:.25);
     body.position.y=Math.abs(Math.sin(st.walk))*.08*sw;
-    body.rotation.y=st.spinT>0?(1-st.spinT/.45)*Math.PI*4:0;
-    st.crouchS+=((st.crouch?.68:1)-st.crouchS)*Math.min(1,dt*18);st.sqv=(st.sqv||0)+(-(st.sq||0)*200-(st.sqv||0)*24)*dt;st.sq=(st.sq||0)+st.sqv*dt;const sq=Math.max(-.2,Math.min(.2,st.sq));body.scale.set(1-sq*.45,st.crouchS*(1+sq),1-sq*.45);
+    body.rotation.y=(st.spinT>0?(1-st.spinT/.45)*Math.PI*4:0)+(st.wallJT>0?Math.PI*Math.pow(st.wallJT/.32,2):0);
+    st.crouchS+=((st.crouch&&!st.crawl?.68:1)-st.crouchS)*Math.min(1,dt*18);st.sqv=(st.sqv||0)+(-(st.sq||0)*200-(st.sqv||0)*24)*dt;st.sq=(st.sq||0)+st.sqv*dt;const sq=Math.max(-.2,Math.min(.2,st.sq));body.scale.set(1-sq*.45,st.crouchS*(1+sq),1-sq*.45);
     // spin sparkles trail
+    breakCrystals();
     if(st.spinT>0)for(let k=0;k<2;k++){const a=body.rotation.y+k*Math.PI,rt=new V(Math.cos(a),0,Math.sin(a)).applyQuaternion(hero.quaternion);emit(st.pos.clone().addScaledVector(rt,.75).addScaledVector(st.up,.75+Math.random()*.3),rt.multiplyScalar(.8),.35,k?0xbff6ff:0xfff2a8,.7,-1.5);}
     if(st.flipDir&&!st.grounded)st.flip=Math.min(1,st.flip+dt/.75);
     const ang=st.flipDir?st.flipDir*Math.PI*2*(1-(1-st.flip)**2):st.longJ?.75:0,cy=.8;
     const pa=st.pound?Math.PI*2*Math.min(1,st.pound.t/.26)**.7:ang;
     body.rotation.x=pa;body.position.y+=cy-cy*Math.cos(pa);body.position.z=-cy*Math.sin(pa);
+    st.crawlW=lerpK(st.crawlW||0,st.crawl?1:0,Math.min(1,dt*10));if(st.crawlW>.01&&!pa){const k=st.crawlW,cw=Math.sin(st.walk);const pc=1.32*k,hp=.75;body.rotation.x=pc;body.position.y+=hp-hp*Math.cos(pc)-.32*k;body.position.z=-hp*Math.sin(pc)+.2*k;
+      arms[0].rotation.set(-1.25*k-cw*.45*k,0,-.12*k);arms[1].rotation.set(-1.25*k+cw*.45*k,0,.12*k);feet[0].rotation.x=-1.3*k+cw*.35*k;feet[1].rotation.x=-1.3*k-cw*.35*k;}
     if(st.spinT>0){arms[0].rotation.z=-1.3;arms[1].rotation.z=1.3;}else if(!st.grounded&&!st.longJ&&(st.jumpN===2||st.flipDir||st.sideF)){arms[0].rotation.z=-2.75;arms[1].rotation.z=2.75;arms[0].rotation.x=arms[1].rotation.x=0;}else{arms[0].rotation.z=-.3;arms[1].rotation.z=.3;}
     if(st.pound){arms[0].rotation.z=-.9;arms[1].rotation.z=.9;if(st.pound.t>.26&&Math.random()<dt*30)emit(st.pos.clone().addScaledVector(st.up,1.4),st.up.clone().multiplyScalar(2),.3,0xfff2a8,.5,-1);}
     if(st.ledge){const u=st.ledge.climb!=null?Math.min(1,st.ledge.climb):0;arms[0].rotation.z=-2.95+1.6*u;arms[1].rotation.z=2.95-1.6*u;arms[0].rotation.x=arms[1].rotation.x=0;feet[0].rotation.x=.25+Math.sin(performance.now()/300)*.08;feet[1].rotation.x=-.1;}
+    if(st.wallS&&!st.grounded){arms[0].rotation.set(-1.75,0,-.3);arms[1].rotation.set(-.25,0,1.3);feet[0].rotation.x=-.75;feet[1].rotation.x=.15;}
+    else if(st.slide&&st.grounded){arms[0].rotation.set(.55,0,-1.05);arms[1].rotation.set(.55,0,1.05);}
+    else if(st.wallJT>0){arms[0].rotation.set(0,0,-2.4);arms[1].rotation.set(0,0,2.4);feet[0].rotation.x=-.55;feet[1].rotation.x=.45;}
     // idle: breathing, gentle sway, then looks around and stretches now and then
     const still=st.grounded&&mag<.3&&!st.crouch&&st.spinT<=0&&want.lengthSq()<.01;
     st.idle=still&&!st.talk&&!st.menu?(st.idle||0)+dt:0;st.idleW=(st.idleW||0)+((still&&st.idle>.6?1:0)-(st.idleW||0))*Math.min(1,dt*3);
@@ -2640,6 +2743,7 @@ function update(dt){
   if(LV&&LV.hub&&P[0].domes&&!st.canTalk&&ctl&&st.grounded)for(const dm of P[0].domes){if(!dm.open||Math.abs(st.pos.y-dm.c.y)>1.2)continue;const dx=dm.c.x-st.pos.x,dz=dm.c.z-st.pos.z,dn=Math.hypot(dx,dz),fw=tangent(st.facing.clone(),st.up);
     if(dn<dm.r+1.6&&(fw.x*dx+fw.z*dz)/dn>.35)st.nearDome=dm;}
   if(LV&&LV.cps&&st.grounded&&!st.die&&P[st.planet].cp&&st.cpBody!==st.planet){st.cpBody=st.planet;beep(880,1320,.25,'sine',.07);for(let i=0;i<14;i++){const a=i/14*Math.PI*2;emit(st.pos.clone().addScaledVector(st.up,.6),new V(Math.cos(a),.5,Math.sin(a)).multiplyScalar(2.4),.6,0x9fd8ff,.8,1);}}
+  st.nearSeat=null;if(LV&&LV.hub&&ctl&&!st.sit&&st.grounded&&!st.canTalk&&!st.nearDome)for(const se of SEATS){if(Math.abs(st.pos.y-se.p.y)<.6&&Math.hypot(st.pos.x-se.p.x,st.pos.z-se.p.z)<1.6)st.nearSeat=se;}
   st.nearScope=false;if(LV&&LV.hub&&!st.canTalk&&!st.nearDome&&ctl&&st.grounded&&Math.abs(st.pos.y-COMET.TOP)<1){const dx=-st.pos.x,dz=-st.pos.z,dn=Math.hypot(dx,dz),fw=tangent(st.facing.clone(),st.up);if(dn<2.6&&dn>.1&&(fw.x*dx+fw.z*dz)/dn>.3)st.nearScope=true;}
   if(LV&&LV.hub&&P[0].lift){const lf=P[0].lift,on=liftOn();if(on!==lf.on){lf.on=on;lf.col.visible=lf.lp.visible=on;lf.ring.material=on?mat(0xbff6ff,0x3fb8e0):mat(0x7a84a0);lf.disc.material.color.setHex(on?0x9fe8ff:0x59627a);lf.disc.material.opacity=on?.75:.9;
       if(on){beep(660,1320,.8,'sine',.06);for(let i=0;i<24;i++){const a=Math.random()*6.283;emit(LIFT.p.clone().add(new V(Math.cos(a)*1.1,.3,Math.sin(a)*1.1)),new V(Math.cos(a)*.6,2.5+Math.random()*2,Math.sin(a)*.6),1.4,Math.random()<.5?0xbff6ff:0xffffff,.7,-.3);}}}
@@ -2664,8 +2768,8 @@ function update(dt){
     wings.children[0].rotation.z=.5+fl*.45;wings.children[1].rotation.z=-.5-fl*.45;if(!st.grounded&&Math.random()<dt*8)emit(st.pos.clone().addScaledVector(st.up,.9),new V((Math.random()-.5),-.6,(Math.random()-.5)),.7,0xd8a878,.5,.3);
     if(st.flyT<=0||!(LV&&LV.hub))endFly();}
   else if(st.hasFeather&&!(LV&&LV.hub))endFly();
-  $('talkhintt').textContent=st.nearFeather?' prendre la plume':st.nearBook?' lire le petit guide':st.nearDome?' choisir une étoile':st.nearScope?' regarder dans le télescope':' parler à Lyra';
-  $('talkhint').hidden=!(st.canTalk||st.nearDome||st.nearScope||st.nearFeather||st.nearBook);
+  $('talkhintt').textContent=st.nearFeather?' prendre la plume':st.nearBook?' lire le petit guide':st.nearDome?' choisir une étoile':st.nearScope?' regarder dans le télescope':st.nearSeat?' s’asseoir':' parler à Lyra';
+  $('talkhint').hidden=!(st.canTalk||st.nearDome||st.nearScope||st.nearFeather||st.nearBook||st.nearSeat);
   if(st.talk){const tk=st.talk;tk.i=Math.min(tk.text.length,tk.i+dt*(tk.speed||38));$('talktext').textContent=tk.text.slice(0,Math.floor(tk.i));
     if(st.jumpBuf>0&&tk.age>.15){st.jumpBuf=0;if(tk.i<tk.text.length)tk.i=tk.text.length;else if(tk.p<tk.pages.length-1){tk.p++;tk.text=tk.pages[tk.p];tk.i=0;tk.age=0;beep(660,880,.1,'sine',.05);tk.onPage&&tk.onPage(tk.p);}else closeTalk();}tk.age+=dt;}
   // hero pose
@@ -3204,6 +3308,8 @@ function readGuide(){const K=a=>'['+keyName(keyOf(a))+']',M=a=>'['+(PADN[padOf(a
     'Side flip: while running, suddenly turn the other way and jump while Alba skids. A very high leap, with a twist.',
     'Ground pound: in mid-jump, press '+K('crouch')+' / '+M('crouch')+'. Alba does a little somersault, then dives straight down. Perfect for aiming a landing… and for squashing slimes!',
     'Ledge grab: if you fall against the edge of a platform, Alba grabs on. Jump or push toward the wall to climb up; crouch or pull back to let go.',
+    'Slide: while running, hold '+K('crouch')+' / '+M('crouch')+'. Alba slides along the ground and keeps her speed for a moment. Perfect for getting under low ceilings! Jump during the slide for a long jump.',
+    'Wall jump: jump against a wall and keep pushing toward it. Alba slides down slowly; jump to kick off the other way. Between two close walls, you can climb very high.',
     'Note in the margin: “Spinning at the very top of a jump is the secret to going a little higher… or a little farther.”']:
    ['Un petit carnet tout corné… « Petit guide de la voyageuse des étoiles ». Quelqu’un a griffonné dans les marges.',
     'Se déplacer : '+mv+' (ou les flèches) au clavier, le stick gauche à la manette. Regarder autour de soi : glisser avec la souris, ou le stick droit. Recentrer la caméra derrière toi : '+C('cam')+'. Zoomer sur Alba ou t’éloigner : la molette de la souris, les touches + et −, les gâchettes RT (rapprocher) et RB (éloigner) de la manette, ou pincer l’écran avec deux doigts.',
@@ -3215,6 +3321,8 @@ function readGuide(){const K=a=>'['+keyName(keyOf(a))+']',M=a=>'['+(PADN[padOf(a
     'Salto latéral : en courant, repars d’un coup dans l’autre sens et saute pendant qu’Alba dérape. Un bond très haut, en tournant.',
     'Charge au sol : en plein saut, appuie sur '+K('crouch')+' / '+M('crouch')+'. Alba fait une galipette, puis fonce droit vers le sol. Parfait pour viser un atterrissage… et pour écraser les slimes !',
     'Prise de rebord : si tu tombes contre le bord d’une plateforme, Alba s’y agrippe. Saute ou pousse vers le mur pour te hisser ; accroupis-toi ou tire en arrière pour lâcher prise.',
+    'Glissade : en courant, maintiens '+K('crouch')+' / '+M('crouch')+'. Alba glisse au sol et garde son élan un moment. Parfait pour passer sous les plafonds bas ! Saute pendant la glissade pour faire un saut en longueur.',
+    'Saut mural : saute contre un mur et continue de pousser vers lui. Alba glisse doucement ; saute pour rebondir de l’autre côté. Entre deux murs proches, on peut grimper très haut.',
     'Note dans la marge : « Tournoyer tout en haut d’un saut, c’est le secret pour aller toujours un peu plus haut… ou un peu plus loin. »'],null,{name:'Petit guide',at:new V(-11.8,0,-4.4)});$('talkname').classList.remove('mystery');}
 function openTalk(text,onPage,who){const pages=[].concat(text).map(tr);st.talk={pages,p:0,text:pages[0],i:0,age:0,onPage,speed:who&&who.speed};onPage&&onPage(0);st.vt.set(0,0,0);$('talkname').textContent=who?who.name:'Lyra';$('talkname').classList.toggle('mystery',!!who);const np=(who&&who.at)||npc.g.position;st.facing.set(np.x-st.pos.x,0,np.z-st.pos.z).normalize();
   $('talktext').textContent='';$('talk').hidden=false;beep(660,880,.12,'sine',.06);}
