@@ -1713,6 +1713,7 @@ function padLoop(){requestAnimationFrame(padLoop);
     if(!dir)padNav=0;
     if(down(padOf('jump'))){const a=document.activeElement;if(a&&a.tagName==='BUTTON'&&ov.contains(a))a.click();else{const b=ov.querySelector('button:not([disabled])');b&&b.focus();}}
     if(down(1)&&padOf('jump')!==1){if(!$('binds').hidden)closeBinds();else synth('keydown','Escape');}
+    if(ov.id==='pause')[[12,'u'],[13,'d'],[14,'l'],[15,'r']].forEach(([i,d])=>{if(down(i))cheatKey(d);});
     if(down(padOf('pause'))&&ov.id==='pause')closePause();
     padPrev=now;return;}
   padZoom=(PADACT.some(a=>padOf(a)===7)||!now[7]?0:1)-(PADACT.some(a=>padOf(a)===5)||!now[5]?0:1);
@@ -2967,6 +2968,18 @@ addEventListener('keydown',e=>{if(e.code==='Escape'&&st.talk){closeTalk();return
   if((e.code==='Escape'||ent)&&!e.repeat)openPause();});
 // ---- pause menu (Enter): skin, music, back to the mothership, title screen
 function canPause(){return st.started&&!st.done&&!st.epi&&!st.intro&&!st.menu&&!st.talk&&!st.die&&!st.cele&&!st.arrive&&!st.warp&&!st.opening&&!st.float&&!st.flight;}
+// test code: in the pause menu, up up down down left right left right unlocks everything in this save
+// (every star of every galaxy and the secret level, the nine green stars, so the feather too)
+const CHEAT=['u','u','d','d','l','r','l','r'];let cheatSeq=[];
+function cheatKey(d){if(!st.pause||st.freeCam||!$('binds').hidden)return;cheatSeq.push(d);if(cheatSeq.length>CHEAT.length)cheatSeq.shift();
+  if(cheatSeq.join()===CHEAT.join()){cheatSeq=[];unlockAll();}}
+function unlockAll(){for(const g in GAL)save.got[g]=GAL[g].missions.map((_,i)=>i);save.green=Object.keys(GREEN);persist();
+  $('pinfo').textContent='★ '+totalGot()+' · ✦ '+greenGot()+'/'+GREEN_N+' · '+fmt(st.time);
+  [784,988,1175,1568,1976].forEach((f,i)=>setTimeout(()=>beep(f,f*1.01,.35,'sine',.06),i*90));
+  const c=document.querySelector('#pause .card');if(c&&c.animate)c.animate([{boxShadow:'0 0 0 0 rgba(255,210,63,0)'},{boxShadow:'0 0 40px 6px rgba(255,210,63,.55)'},{boxShadow:'0 0 0 0 rgba(255,210,63,0)'}],{duration:1400,easing:'ease-in-out'});
+  // the ship is rebuilt so its domes, telescope and feather show the new state
+  if(LV&&LV.hub)enterLevel('hub');}
+addEventListener('keydown',e=>{const d={ArrowUp:'u',ArrowDown:'d',ArrowLeft:'l',ArrowRight:'r'}[e.code];if(d&&!e.repeat)cheatKey(d);},true);
 function openPause(){if(!canPause()||st.pause)return;st.pause=true;for(const k in keys)keys[k]=false;
   $('pinfo').textContent='★ '+totalGot()+' · ✦ '+greenGot()+'/'+GREEN_N+' · '+fmt(st.time);$('phub').hidden=!!LV.hub;
   $('pmain').hidden=false;$('popts').hidden=true;$('ptitle').textContent='Pause';$('pinfo').hidden=false;$('pause').hidden=false;$('ptip').innerHTML='<kbd>Entrée</kbd> ou <kbd>Échap</kbd> pour reprendre';music.duck(true);beep(520,780,.12,'sine',.05);setTimeout(()=>$('presume').focus(),30);}
