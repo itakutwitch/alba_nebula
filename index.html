@@ -193,7 +193,7 @@ body.cine .hud,body.cine .hint,body.cine .touch,body.cine .toast{opacity:0!impor
 </div>
 <div class="over" id="dome" hidden>
   <div class="card title">
-    <h1 id="dometitle">Galaxie</h1>
+    <h1 id="dometitle">Nébuleuse</h1>
     <p class="tag">Choisis une étoile</p>
     <div class="starsel"><canvas id="selc"></canvas><div class="missions" id="missions"></div></div>
     <p class="seldesc" id="seldesc"></p>
@@ -252,7 +252,7 @@ const EN_RAW={
   'Recentrer la caméra':'Recenter the camera','🎮 Manette détectée':'🎮 Controller detected','Étoile !':'Star!','Étoile obtenue !':'Star collected!',
   'Hyperespace…':'Hyperspace…','En vol…':'Flying…','Partie terminée… retour au vaisseau':'Game over… back to the ship',
   // dome menu
-  'Galaxie':'Galaxy','Choisis une étoile':'Choose a star','Retour au vaisseau':'Back to the ship',
+  'Nébuleuse':'Nebula','Choisis une étoile':'Choose a star','Retour au vaisseau':'Back to the ship',
   // pause and options
   'Reprendre':'Resume','Retour sur le Comet':'Back to the Comet','Menu principal':'Main menu','Son':'Sound','♪ Musique':'♪ Music',
   '♪ Musique : oui':'♪ Music: on','♪ Musique : coupée':'♪ Music: off','Volume musique':'Music volume','Volume des effets':'Effects volume',
@@ -270,9 +270,9 @@ const EN_RAW={
   'three.js (licence MIT)':'three.js (MIT license)','À compléter':'To be filled in',
   // places
   'Vaisseau mère':'Mothership','Le Champ de fleurs':'The Flower Field','La forêt':'The Forest','Lune Perchée':'Perched Moon','Terrier royal':'Royal Burrow',
-  'Astre A':'Orb A','Astre B':'Orb B','Astre C':'Orb C','Galaxie du Jardin':'Garden Galaxy','Le sentier des nuages':'The Cloud Path','Sentier des nuages':'Cloud Path',
+  'Astre A':'Orb A','Astre B':'Orb B','Astre C':'Orb C','Nébuleuse du Jardin':'Garden Nebula','Le sentier des nuages':'The Cloud Path','Sentier des nuages':'Cloud Path',
   'La lune Perchée':'The Perched Moon','Jardin suspendu':'Hanging Garden','Le Grand Slime':'The Great Slime','Grand Slime':'Great Slime','Pont du bas':'Lower Bridge','Pont du haut':'Upper Bridge',
-  'Arène du Slime':'Slime Arena','Galaxie du Givre':'Frost Galaxy','Le pic de cristal':'The Crystal Peak','Pic de cristal':'Crystal Peak','Le Caillou perdu':'The Lost Pebble',
+  'Arène du Slime':'Slime Arena','Nébuleuse du Givre':'Frost Nebula','Le pic de cristal':'The Crystal Peak','Pic de cristal':'Crystal Peak','Le Caillou perdu':'The Lost Pebble',
   'Escalier de glace':'Ice Stairway','La Reine Taupe':'The Mole Queen','Reine Taupe':'Mole Queen','La forge':'The Forge','La Forteresse':'The Fortress','Les remparts':'The Ramparts',
   'La cour renversée':'The Upside-Down Courtyard','La cour':'The Courtyard','Le plafond':'The Ceiling','Le Chevalier d’Ombre':'The Shadow Knight','Chevalier d’Ombre':'Shadow Knight',
   'La grande tour':'The Great Tower','Sommet de la tour':'Tower Top','La Voie des Astres':'The Starway','Le Seuil':'The Threshold','Le Pont des Astres':'The Star Bridge',
@@ -326,7 +326,7 @@ const EN_RX=[
   [/^Copier le fichier (\d+) vers quel fichier \?$/,'Copy file $1 to which file?'],
   [/^Effacer le fichier (\d+) \? Cette action est définitive\.$/,'Erase file $1? This cannot be undone.'],
   [/^Remplacer le fichier (\d+) par une copie du fichier (\d+) \?$/,'Replace file $1 with a copy of file $2?'],
-  [/^Les (\d+) étoiles de toutes les galaxies en (.+)\. Tu peux faire mieux \?$/,'All $1 stars of every galaxy in $2. Can you do better?'],
+  [/^Les (\d+) étoiles de toutes les nébuleuses en (.+)\. Tu peux faire mieux \?$/,'All $1 stars of every nebula in $2. Can you do better?'],
 ];
 const nrm=s=>s.replace(/[’‘]/g,"'").replace(/\s+/g,' ');
 const EN={};for(const k in EN_RAW)EN[nrm(k)]=EN_RAW[k];
@@ -434,6 +434,8 @@ const COMET=(()=>{const deg=Math.PI/180,TR=3.5,SR=5.2,PD=10.5,PR=7,TOP=28,TOPR=5
   flight(floors[1].a+44,floors[2].a-44,14,21,SR);
   flight(floors[2].a+46,floors[2].a+46+300,21,TOP,6.4);
   return {TR,SR,PD,PR,TOP,TOPR,floors,steps};})();
+// the landing spot in front of a galaxy's dome on its balcony (dir=true: the way to face, toward the dome)
+function domeSpot(g,dir){const f=COMET.floors.find(x=>x.g===g),a=f.a*Math.PI/180,d=new V(Math.cos(a),0,Math.sin(a));return dir?d:d.clone().multiplyScalar(8.3).setY(f.y);}
 const LEVELS={
  epilogue:{name:'Le Champ de fleurs',seed:77,music:'champ',epi:true,spawn:{on:0,at:[0,0,-16]},links:[],planets:[
    {flat:true,name:'Le Champ de fleurs',theme:'prairie',c:[0,0,0],shapes:[D(0,0,42,0,{h:4})],deco:[['tree',-14,8,0],['tree',-18,-4,0],['tree',15,10,0],['tree',19,-2,0],['tree',-9,30,0],['tree',11,31,0],['rock',6,-6,0],['rock',-7,14,0]]}]},
@@ -461,7 +463,7 @@ const PL={
 // galaxies: each one is reached through a dome on the mothership and holds 3 missions (one star each, its own course)
 //  bodies: flat courses {flat,...} and planets {pl,c,en}; links: [from,to,padLocalPos]; star: {on,at} (flat) or {on,h} (planet)
 const GAL={
- jardin:{name:'Galaxie du Jardin',short:'Jardin',vista:[[0,0,0],[-.5,.22,.87],[.5,-.15,.87]],music:'epique',col:0x7dff9a,emi:0x1d8a40,need:0,missions:[
+ jardin:{name:'Nébuleuse du Jardin',short:'Jardin',vista:[[0,0,0],[-.5,.22,.87],[.5,-.15,.87]],music:'epique',col:0x7dff9a,emi:0x1d8a40,need:0,missions:[
    {name:'Le sentier des nuages',desc:"Des îles flottantes au-dessus du vide jusqu'à la planète Dune.",seed:31,
     spawn:{on:0,at:[1.2,0,-1.5]},home:{on:0,at:[-2.2,0,-.8]},star:{on:1,h:2.9,clear:true},links:[],
     bodies:[
@@ -483,7 +485,7 @@ const GAL={
       shapes:[D(4.5,12.5,2.6,0,{h:0.8}),D(1.5,17,1.5,0,{h:0.8}),D(-2,21,2.2,0,{h:0.8}),B(-1,26,2.4,2.4,0,{h:0.6,move:{ax:'x',amp:2.5,per:3.6}}),D(3,30.5,2.6,0,{h:0.8}),D(5.5,35,2,0,{h:0.8})],bars:[{x:-2,y:0.55,z:21,len:1.8,sp:1.7}],walk:[{s:4,a:[1.2, 30.5],b:[4.8, 30.5],sp:1.2}],deco:[['crystal',5.4,13.6,0],['crystal',-2.8,21.8,0]]},
      {flat:true,name:'Arène du Slime',theme:'jardin',c:[0,-4,82],land:[0,0,-8],shapes:[D(0,0,11,0,{h:2.5})],
       deco:[['tree',-8.2,6.6,0],['tree',8.4,6,0],['tree',-7.6,-7.2,0],['tree',7.8,-7,0],['rock',0,10,0],['rock',-10,0,0],['rock',10,.5,0]]}]}]},
- givre:{name:'Galaxie du Givre',short:'Givre',vista:[[0,0,0],[-.5,.22,.87],[.5,-.15,.87]],music:'douce',col:0x9fd8ff,emi:0x2a70a8,need:1,missions:[
+ givre:{name:'Nébuleuse du Givre',short:'Givre',vista:[[0,0,0],[-.5,.22,.87],[.5,-.15,.87]],music:'douce',col:0x9fd8ff,emi:0x2a70a8,need:1,missions:[
    {name:'Le pic de cristal',desc:'Glace, plateforme mobile et pont glissant, puis la planète Givre.',seed:41,
     spawn:{on:0,at:[1.2,0,-1.5]},home:{on:0,at:[-2.2,0,-.8]},star:{on:1,h:4.6,clear:true},links:[],
     bodies:[
@@ -2370,8 +2372,8 @@ function update(dt){
       for(let i=0;i<2;i++)emit(st.pos.clone().addScaledVector(st.up,.5+Math.random()),new V((Math.random()-.5)*1.5,0,(Math.random()-.5)*1.5).addScaledVector(st.up,-2),.6,i?0xbff6ff:0xfff2a8,.7,-1);
       if(t2>.8&&!c.fade){c.fade=true;$('fade').classList.add('on');}
       if(t2>1.5&&!c.done){c.done=true;if(levelId==='cosmos:0'){st.cele=null;enterLevel('epilogue');}
-        else if(c.win){st.cele=null;st.done=true;$('fade').classList.remove('on');$('wintxt').textContent='Les '+totalAll()+' étoiles de toutes les galaxies en '+fmt(st.time)+'. Tu peux faire mieux ?';$('win').hidden=false;}
-        else{const first=c.first;st.cele=null;st.arrive={t:0,first};enterLevel('hub');}}}}
+        else if(c.win){st.cele=null;st.done=true;$('fade').classList.remove('on');$('wintxt').textContent='Les '+totalAll()+' étoiles de toutes les nébuleuses en '+fmt(st.time)+'. Tu peux faire mieux ?';$('win').hidden=false;}
+        else{const first=c.first,g=String(levelId).split(':')[0];st.cele=null;st.arrive={t:0,first,dome:!first&&COMET.floors.some(f=>f.g===g)?g:null};enterLevel('hub');}}}}
   else if(st.lift){const lf=st.lift;lf.t+=dt;st.vt.set(0,0,0);st.vr=0;st.grounded=false;
     // Alba floats along the curved trail of light, then settles onto the lookout
     {const D=4.6,u=Math.min(1,lf.t/D),e=u<.5?2*u*u:1-2*(1-u)*(1-u);st.pos.copy(LIFT.curve.getPointAt(e)).addScaledVector(Y,-.5*(u>.9?(u-.9)*10:0));
@@ -2379,12 +2381,12 @@ function update(dt){
       if(u>=1){st.lift=null;st.pos.copy(LIFT.L);st.grounded=true;st.vr=-6;land();st.vr=0;body.rotation.set(0,0,0);const f=new V(-LIFT.L.x,0,-LIFT.L.z).normalize();st.facing.copy(f);st.lastSafe={pi:0,pos:st.pos.clone(),up:Y.clone()};beep(500,200,.2,'square',.05);}}
     body.position.set(0,0,0);const w=Math.sin(lf.t*2.4);arms[0].rotation.set(0,0,-.9-.25*w);arms[1].rotation.set(0,0,.9+.25*w);feet[0].rotation.x=.25+.1*w;feet[1].rotation.x=-.15-.1*w;
     if(Math.random()<dt*20)emit(st.pos.clone().addScaledVector(Y,.3+Math.random()*.9),new V((Math.random()-.5)*1.2,-.6,(Math.random()-.5)*1.2),.7,Math.random()<.5?0xbff6ff:0xfff2a8,.5,-.6);}
-  else if(st.arrive){const a=st.arrive;a.t+=dt;const D=2.4,u=Math.min(1,a.t/D),e=1-(1-u)**3,base=LEVELS.hub.spawn;if(a.t<=dt){st.facing.set(0,0,-1);st.camF.set(0,0,-1);if(a.first==='scope')st.liftWait=true;}
+  else if(st.arrive){const a=st.arrive;a.t+=dt;const D=2.4,u=Math.min(1,a.t/D),e=1-(1-u)**3,base=a.dome?domeSpot(a.dome):LEVELS.hub.spawn;if(a.t<=dt){const fd=a.dome?domeSpot(a.dome,true):new V(0,0,-1);st.facing.copy(fd);st.camF.copy(fd);if(a.dome)st.camF.set(-fd.z,0,fd.x).addScaledVector(fd,.45).normalize();if(a.dome){st.camSnap=true;st.pos.copy(base).addScaledVector(Y,18);}if(a.first==='scope')st.liftWait=true;}
     // Alba glides down from the sky onto the mothership
     st.pos.copy(base).addScaledVector(Y,18*(1-e));body.rotation.set(0,(1-e)*Math.PI*6,0);body.position.set(0,0,0);
     arms[0].rotation.set(0,0,-.3-2.2*(1-u*u));arms[1].rotation.set(0,0,.3+2.2*(1-u*u));feet[0].rotation.x=.3*(1-u);feet[1].rotation.x=-.2*(1-u);
     if(u<.95&&Math.random()<dt*30)emit(st.pos.clone().addScaledVector(Y,.6+Math.random()*.6),new V((Math.random()-.5)*2,1.2,(Math.random()-.5)*2),.6,Math.random()<.5?0xfff2a8:0xbff6ff,.6,-1);
-    if(u>=1){st.arrive=null;st.grounded=true;st.vr=-8;land();st.vr=0;body.rotation.set(0,0,0);if(faceRig)faceRig.joy=1.2;beep(500,200,.2,'square',.05);hud();
+    if(u>=1){st.arrive=null;st.grounded=true;st.vr=-8;land();st.vr=0;body.rotation.set(0,0,0);if(faceRig)faceRig.joy=1.2;if(a.dome)st.lastSafe={pi:0,pos:st.pos.clone(),up:Y.clone()};beep(500,200,.2,'square',.05);hud();
       if(a.first){st.facing.set(0,0,-1);setTimeout(()=>{if(LV.hub&&!st.talk){openTalk(a.first==='green'?'Les neuf étoiles vertes ! Tu les as toutes trouvées… Regarde tout en haut : le vieux télescope s’est mis à briller. Va voir ce qu’il montre !':a.first==='scope'?['Tu as vaincu le Chevalier d’Ombre ! Le Comet a assez de carburant pour repartir… Tu vois le vieux télescope, tout en haut du Comet ? On dit qu’il s’éveille à la lumière des étoiles vertes, cachées une par niveau. Va lui jeter un œil !','Et pour t’éviter toute cette grimpette, j’ai rallumé le vieux sentier de lumière, au pied de la tour. Pose le pied dessus, il te portera tout en haut !']:a.first==='fort'?'Tu as vaincu la Reine Taupe ! Le dernier dôme s’est ouvert, encore plus haut sur le Comet. Il mène à une forteresse… Fais très attention à toi.':'Grâce à ton courage, une nouvelle nébuleuse est accessible. Fais attention à toi.',a.first==='scope'?(p=>{if(p===1){st.liftWait=false;const q=LIFT.p;st.shot={t:0,scope:true,pos:new V(q.x*1.95,10,q.z*1.95),tgt:new V(q.x,-1.2,q.z),look:st.shot?st.shot.look.clone():st.pos.clone().addScaledVector(Y,1.2),k:0};}}):undefined);const dm=P[0].domes.find(d=>d.reveal);if(a.first==='scope')st.shot={t:0,scope:true,pos:new V(9,COMET.TOP+4.5,9),tgt:new V(0,COMET.TOP+1.4,0),look:st.pos.clone().addScaledVector(Y,1.2),k:0};else if(dm){const o=new V(dm.c.x,0,dm.c.z).normalize(),sd=new V(-o.z,0,o.x);st.shot={t:0,dm,pos:dm.c.clone().addScaledVector(o,-1.5).addScaledVector(sd,10).add(new V(0,4.5,0)),tgt:dm.c.clone().setY(dm.c.y+1.4),look:st.pos.clone().addScaledVector(Y,1.2),k:0};}}},500);}}}
   else if(st.intro){const o=st.intro;o.t+=dt;
     if(o.ph==='fly'){const u=Math.min(1,o.t/o.D),e=u*u*(3-2*u);st.shot.pos.copy(o.cp.getPoint(e));st.shot.tgt.copy(o.cl.getPoint(e));
