@@ -2996,7 +2996,7 @@ const music=(()=>{let on=true,cur='valse',out=null,rev=null,noise=null,timer=nul
   function start(){ui();if(on&&!held)play(cur);}
   function track(name){if(!name)return;cur=name;if(on&&ac&&!held)play(cur);}
   // hold the music (opening cinematic); releasing it starts the current track from its very beginning
-  function hold(h){held=h;if(h)stopAll();else if(on&&ac){playing=null;play(cur);}}
+  function hold(h){if(!h&&!held)return;held=h;if(h)stopAll();else if(on&&ac){playing=null;play(cur);}}
   function ui(){$('music').classList.toggle('off',!on);$('music').textContent=on?'♪ Musique : oui':'♪ Musique : coupée';}
   function toggle(){on=!on;try{localStorage.setItem('po-music',on?'on':'off');}catch(e){}
     try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();}catch(e){}
