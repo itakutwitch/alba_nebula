@@ -1,7 +1,7 @@
 # Alba Nebula
 
 Jeu de plateforme 3D dans l'espace, jouable dans le navigateur (Three.js).
-L'héroïne Alba explore des nébuleusesdepuis le Comet, le vaisseau de Lyra.
+L'héroïne Alba explore des nébuleuses depuis le Comet, le vaisseau de Lyra.
 
 Version : 0.1.0 - Demo
 
