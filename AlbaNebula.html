@@ -208,6 +208,7 @@ body.cine .hud,body.cine .hint,body.cine .touch,body.cine .toast{opacity:0!impor
   <div class="vrow"><span class="vlab">Volume musique</span><button class="pbtn vbtn" data-k="m" data-d="-0.1" aria-label="Baisser la musique">−</button><span class="vval" id="vmv">100 %</span><button class="pbtn vbtn" data-k="m" data-d="0.1" aria-label="Monter la musique">+</button></div>
   <div class="vrow"><span class="vlab">Volume des effets</span><button class="pbtn vbtn" data-k="s" data-d="-0.1" aria-label="Baisser les effets">−</button><span class="vval" id="vsv">100 %</span><button class="pbtn vbtn" data-k="s" data-d="0.1" aria-label="Monter les effets">+</button></div>
   <p class="osec">Image et caméra</p><button id="pshadow" class="pbtn">Ombres : oui</button><button id="pfree" class="pbtn">Caméra libre</button><button id="pzoom" class="pbtn">Zoom par défaut</button>
+  <div class="vrow"><span class="vlab">Sensibilité souris</span><button class="pbtn sbtn" data-d="-0.1" aria-label="Baisser la sensibilité">−</button><span class="vval" id="msv">100 %</span><button class="pbtn sbtn" data-d="0.1" aria-label="Monter la sensibilité">+</button></div>
   <p class="osec">Commandes</p><button id="pkeys" class="pbtn">Touches et manette</button>
   <button id="poback" class="pbig">Retour</button></div>
   <p class="ptip" id="ptip"><kbd>Entrée</kbd> ou <kbd>Échap</kbd> pour reprendre</p></div></div>
@@ -257,7 +258,7 @@ const EN_RAW={
   'Reprendre':'Resume','Retour sur le Comet':'Back to the Comet','Menu principal':'Main menu','Son':'Sound','♪ Musique':'♪ Music',
   '♪ Musique : oui':'♪ Music: on','♪ Musique : coupée':'♪ Music: off','Volume musique':'Music volume','Volume des effets':'Effects volume',
   'Baisser la musique':'Lower the music','Monter la musique':'Raise the music','Baisser les effets':'Lower the effects','Monter les effets':'Raise the effects',
-  'Image et caméra':'Picture and camera','Ombres : oui':'Shadows: on','Ombres : non':'Shadows: off','Caméra libre':'Free camera','Zoom par défaut':'Default zoom',
+  'Image et caméra':'Picture and camera','Ombres : oui':'Shadows: on','Ombres : non':'Shadows: off','Caméra libre':'Free camera','Zoom par défaut':'Default zoom','Sensibilité souris':'Mouse sensitivity','Baisser la sensibilité':'Lower the sensitivity','Monter la sensibilité':'Raise the sensitivity',
   'Touches et manette':'Keys and controller','Retour':'Back','ou':'or','pour reprendre':'to resume','pour revenir':'to go back',
   'Touches':'Keys','Clique sur une touche ou un bouton de manette, puis appuie sur le nouveau.':'Click a key or a controller button, then press the new one.',
   'Réinitialiser':'Reset','Appuie…':'Press…','Avancer':'Forward','Reculer':'Backward','Aller à gauche':'Go left','Aller à droite':'Go right','Sauter':'Jump','parler':'talk',
@@ -2308,7 +2309,21 @@ canvas.addEventListener('pointerdown',e=>{pts.set(e.pointerId,{x:e.clientX,y:e.c
 canvas.addEventListener('pointermove',e=>{if(!pts.has(e.pointerId))return;pts.set(e.pointerId,{x:e.clientX,y:e.clientY});if(pts.size===2&&pinch>0){const [a,b]=[...pts.values()],d=Math.hypot(a.x-b.x,a.y-b.y);if(d>10){zoomBy(pinch/d);pinch=d;}}});
 const unpt=e=>{pts.delete(e.pointerId);if(pts.size<2)pinch=0;};canvas.addEventListener('pointerup',unpt);canvas.addEventListener('pointercancel',unpt);
 let drag=null;const stick={x:0,y:0,id:null};
-canvas.addEventListener('pointerdown',e=>{if(pts.size>=2)return;drag={id:e.pointerId,x:e.clientX,y:e.clientY};canvas.setPointerCapture(e.pointerId);canvas.focus();});
+canvas.addEventListener('pointerdown',e=>{if(pts.size>=2)return;if(e.pointerType==='mouse'){mouseLock();canvas.focus();return;}drag={id:e.pointerId,x:e.clientX,y:e.clientY};canvas.setPointerCapture(e.pointerId);canvas.focus();});
+// mouse: the camera follows the mouse without clicking. The pointer is captured while playing (pointer lock);
+// where the browser refuses it, the camera follows the cursor's moves over the game instead
+let MSENS=1;try{const v=+localStorage.getItem('alba-msens');if(v>=.1&&v<=3)MSENS=v;}catch(e){}
+let lockFail=false;
+function playing(){return st.started&&!st.pause&&!st.done&&!st.epi&&$('pause').hidden&&$('binds').hidden;}
+function mouseLock(){if(lockFail||!(playing()||st.freeCam)||document.pointerLockElement===canvas)return;try{const p=canvas.requestPointerLock();if(p&&p.catch)p.catch(()=>{lockFail=true;});}catch(e){lockFail=true;}}
+function mouseFree(){if(document.pointerLockElement)try{document.exitPointerLock();}catch(e){}}
+document.addEventListener('pointerlockerror',()=>{lockFail=true;});
+// Échap while playing frees the mouse: the pause menu opens so the game never runs on without its camera
+document.addEventListener('pointerlockchange',()=>{if(!document.pointerLockElement&&playing()&&!st.freeCam)openPause();});
+addEventListener('mousemove',e=>{const locked=document.pointerLockElement===canvas;if(locked&&!playing()&&!st.freeCam){mouseFree();return;}if(!locked&&!(lockFail&&(playing()||st.freeCam)&&e.target===canvas))return;
+  const dx=(e.movementX||0)*MSENS,dy=(e.movementY||0)*MSENS;if(Math.abs(dx)>200||Math.abs(dy)>200)return;
+  if(st.freeCam){freeLook(-dx*.0035,-dy*.0035);return;}if(!st.started||st.shot)return;st.camF.applyAxisAngle(st.up,-dx*.005);if(Math.abs(dx)>1)st.camUser=.35;st.pitch=Math.min(1.15,Math.max(-.7,st.pitch+dy*.0035));});
+function msUI(){const b=$('msv');if(b)b.textContent=Math.round(MSENS*100)+' %';}
 canvas.addEventListener('pointermove',e=>{if(!drag||drag.id!==e.pointerId)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.x=e.clientX;drag.y=e.clientY;
   if(st.freeCam){freeLook(-dx*.005,-dy*.005);return;}st.camF.applyAxisAngle(st.up,-dx*.006);if(Math.abs(dx)>1)st.camUser=.35;st.pitch=Math.min(1.15,Math.max(-.7,st.pitch+dy*.004));});
 canvas.addEventListener('pointerup',()=>drag=null);canvas.addEventListener('pointercancel',()=>drag=null);
@@ -3115,6 +3130,7 @@ $('music').addEventListener('click',e=>{music.toggle();if(!st.pause){e.currentTa
 addEventListener('keydown',e=>{if(e.code==='KeyM'&&!e.repeat)music.toggle();});
 music.ui();
 document.querySelectorAll('.vbtn').forEach(b=>b.addEventListener('click',()=>setVol(b.dataset.k,+b.dataset.d)));volUI();
+document.querySelectorAll('.sbtn').forEach(b=>b.addEventListener('click',()=>{MSENS=Math.round(Math.max(.1,Math.min(3,MSENS+ +b.dataset.d))*10)/10;try{localStorage.setItem('alba-msens',MSENS);}catch(e){}msUI();beep(600,700,.06,'sine',.04);}));msUI();
 function start(data){
   enterLevel('hub');st.time=(data&&data.time)||0;
   window.claude?.hot?.snapshot?.(()=>({level:levelId,time:st.time}));
@@ -3146,7 +3162,7 @@ function slotClick(i){
   playSlot(i);}
 function playSlot(i){slot=i;st.cele=null;st.arrive=null;st.shot=null;st.opening=null;document.body.classList.remove('cine');$('skiphint').classList.remove('on');const isNew=!slots[i];music.hold(isNew);save=slots[i]?JSON.parse(JSON.stringify(slots[i])):{got:{},time:0,lives:4};if(save.lives==null)save.lives=4;
   try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();}catch(e){}
-  st.time=save.time||0;st.done=false;enterLevel('hub');$('intro').hidden=true;$('win').hidden=true;st.started=true;persist();music.start();canvas.focus();if(isNew)startOpening();
+  st.time=save.time||0;st.done=false;enterLevel('hub');$('intro').hidden=true;$('win').hidden=true;st.started=true;persist();music.start();canvas.focus();mouseLock();if(isNew)startOpening();
   // a saved file opens on a wide view of the deck from behind Alba, looking toward the tower
   else{st.facing.set(0,0,-1);st.camF.set(0,0,-1);st.pitch=.27;st.camHold=1;st.holdK=1;st.camSnap=true;}}
 // ---- opening for a new file: Alba asleep, wakes up lost on the mothership, a slow tour of the ship, then Lyra
@@ -3299,7 +3315,7 @@ $('thanksbtn').addEventListener('click',()=>{CR=null;$('thanks').classList.remov
 function readGuide(){const K=a=>'['+keyName(keyOf(a))+']',M=a=>'['+(PADN[padOf(a)]||(L('bouton ','button ')+padOf(a)))+']',C=a=>K(a)+L(' au clavier, ',' on the keyboard, ')+M(a)+L(' à la manette',' on a controller');
   const mv=[K('up'),K('left'),K('down'),K('right')].join(' ');
   openTalk(LANG==='en'?['A dog-eared little notebook… “The Star Traveler’s Little Guide”. Someone has scribbled in the margins.',
-    'Move: '+mv+' (or the arrow keys) on the keyboard, the left stick on a controller. Look around: drag with the mouse, or use the right stick. Recenter the camera behind you: '+C('cam')+'. Zoom in on Alba or pull back: the mouse wheel, the + and − keys, the RT (closer) and RB (farther) triggers on a controller, or pinch the screen with two fingers.',
+    'Move: '+mv+' (or the arrow keys) on the keyboard, the left stick on a controller. Look around: move the mouse, or use the right stick. Recenter the camera behind you: '+C('cam')+'. Zoom in on Alba or pull back: the mouse wheel, the + and − keys, the RT (closer) and RB (farther) triggers on a controller, or pinch the screen with two fingers.',
     'Jump, talk, read: '+C('jump')+'. Spin: '+C('spin')+'. Crouch: '+C('crouch')+'. Pause menu: '+C('pause')+'.',
     'Spinning knocks slimes over, activates launch stars, and in the air it gives you a little boost upward. Only once per jump!',
     'Double and triple jump: while running, jump again right as you touch the ground. The second jump goes higher, and the third even higher.',
@@ -3312,7 +3328,7 @@ function readGuide(){const K=a=>'['+keyName(keyOf(a))+']',M=a=>'['+(PADN[padOf(a
     'Wall jump: jump against a wall and keep pushing toward it. Alba slides down slowly; jump to kick off the other way. Between two close walls, you can climb very high.',
     'Note in the margin: “Spinning at the very top of a jump is the secret to going a little higher… or a little farther.”']:
    ['Un petit carnet tout corné… « Petit guide de la voyageuse des étoiles ». Quelqu’un a griffonné dans les marges.',
-    'Se déplacer : '+mv+' (ou les flèches) au clavier, le stick gauche à la manette. Regarder autour de soi : glisser avec la souris, ou le stick droit. Recentrer la caméra derrière toi : '+C('cam')+'. Zoomer sur Alba ou t’éloigner : la molette de la souris, les touches + et −, les gâchettes RT (rapprocher) et RB (éloigner) de la manette, ou pincer l’écran avec deux doigts.',
+    'Se déplacer : '+mv+' (ou les flèches) au clavier, le stick gauche à la manette. Regarder autour de soi : bouger la souris, ou le stick droit. Recentrer la caméra derrière toi : '+C('cam')+'. Zoomer sur Alba ou t’éloigner : la molette de la souris, les touches + et −, les gâchettes RT (rapprocher) et RB (éloigner) de la manette, ou pincer l’écran avec deux doigts.',
     'Sauter, parler, lire : '+C('jump')+'. Tournoyer : '+C('spin')+'. S’accroupir : '+C('crouch')+'. Menu pause : '+C('pause')+'.',
     'Le tournoiement fait tomber les slimes, active les étoiles propulseurs, et en l’air il te redonne un petit élan vers le haut. Une seule fois par saut !',
     'Double et triple saut : en courant, saute de nouveau juste au moment où tu touches le sol. Le deuxième saut monte plus haut, et le troisième encore plus.',
@@ -3388,7 +3404,7 @@ function unlockAll(){for(const g in GAL)save.got[g]=GAL[g].missions.map((_,i)=>i
   // the ship is rebuilt so its domes, telescope and feather show the new state
   if(LV&&LV.hub)enterLevel('hub');}
 addEventListener('keydown',e=>{const d={ArrowUp:'u',ArrowDown:'d',ArrowLeft:'l',ArrowRight:'r'}[e.code];if(d&&!e.repeat)cheatKey(d);},true);
-function openPause(){if(!canPause()||st.pause)return;st.pause=true;for(const k in keys)keys[k]=false;
+function openPause(){if(!canPause()||st.pause)return;st.pause=true;mouseFree();for(const k in keys)keys[k]=false;
   $('pinfo').textContent='★ '+totalGot()+' · ✦ '+greenGot()+'/'+GREEN_N+' · '+fmt(st.time);$('phub').hidden=!!LV.hub;
   $('pmain').hidden=false;$('popts').hidden=true;$('ptitle').textContent='Pause';$('pinfo').hidden=false;$('pause').hidden=false;$('ptip').innerHTML='<kbd>Entrée</kbd> ou <kbd>Échap</kbd> pour reprendre';music.duck(true);beep(520,780,.12,'sine',.05);setTimeout(()=>$('presume').focus(),30);}
 // free camera: the game stays paused while the camera flies around to admire the place
@@ -3397,8 +3413,8 @@ function enterFreeCam(){if(!st.pause)return;const up=st.sUp.clone(),f=new V();ca
   st.fc={pos:camera.position.clone(),up,f:f.clone().addScaledVector(up,-f.dot(up)).normalize(),p:Math.asin(Math.max(-1,Math.min(1,f.dot(up)))),home:st.pos.clone(),push:0};
   st.freeCam=true;for(const k in keys)keys[k]=false;$('pause').hidden=true;document.body.classList.add('freecam');
   const h=$('freehint');h.textContent=L('Caméra libre · se déplacer, '+keyName(keyOf('jump'))+' pour monter, '+keyName(keyOf('crouch'))+' pour descendre · '+keyName(keyOf('pause'))+' pour revenir','Free camera · move, '+keyName(keyOf('jump'))+' to go up, '+keyName(keyOf('crouch'))+' to go down · '+keyName(keyOf('pause'))+' to return');h.classList.add('on');
-  clearTimeout(enterFreeCam.t);enterFreeCam.t=setTimeout(()=>h.classList.remove('on'),3500);canvas.focus&&canvas.focus();}
-function exitFreeCam(){if(!st.freeCam)return;st.freeCam=false;for(const k in keys)keys[k]=false;document.body.classList.remove('freecam');$('freehint').classList.remove('on');
+  clearTimeout(enterFreeCam.t);enterFreeCam.t=setTimeout(()=>h.classList.remove('on'),3500);canvas.focus&&canvas.focus();mouseLock();}
+function exitFreeCam(){if(!st.freeCam)return;st.freeCam=false;mouseFree();for(const k in keys)keys[k]=false;document.body.classList.remove('freecam');$('freehint').classList.remove('on');
   $('pause').hidden=false;beep(520,780,.12,'sine',.05);setTimeout(()=>$('pfree').focus(),30);}
 function freeLook(yaw,pitch){const F=st.fc;F.f.applyAxisAngle(F.up,yaw).normalize();F.p=Math.max(-1.45,Math.min(1.45,F.p+pitch));}
 function freeCamTick(dt){const F=st.fc,U=F.up;
@@ -3411,7 +3427,7 @@ function freeCamTick(dt){const F=st.fc,U=F.up;
   // stays within a large bubble around Alba so it can't get lost in the void
   const off=F.pos.clone().sub(F.home);if(off.length()>160)F.pos.copy(F.home).add(off.setLength(160));
   camera.position.copy(F.pos);camera.up.copy(U);camera.lookAt(F.pos.clone().add(look));}
-function closePause(){if(!st.pause||st.freeCam)return;st.pause=false;$('pause').hidden=true;st.jumpBuf=0;st.spinBuf=0;st.cool=.2;music.duck(false);canvas.focus&&canvas.focus();}
+function closePause(){if(!st.pause||st.freeCam)return;st.pause=false;$('pause').hidden=true;st.jumpBuf=0;st.spinBuf=0;st.cool=.2;music.duck(false);canvas.focus&&canvas.focus();mouseLock();}
 $('presume').addEventListener('click',closePause);
 $('pkeys').addEventListener('click',openBinds);
 function showOpts(on){$('pmain').hidden=on;$('popts').hidden=!on;$('ptitle').textContent=on?'Options':'Pause';$('ptip').innerHTML=on?'<kbd>Échap</kbd> pour revenir':'<kbd>Entrée</kbd> ou <kbd>Échap</kbd> pour reprendre';$('pinfo').hidden=on;beep(on?660:520,on?880:700,.08,'sine',.04);setTimeout(()=>$(on?'pshadow':'popt').focus(),30);}
